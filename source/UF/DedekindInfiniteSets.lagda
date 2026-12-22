@@ -1,4 +1,4 @@
-Ian Ray. 29th October 2026.
+Ian Ray and Carlo Angiuli. 29th October 2026.
 
 ...
 
@@ -24,6 +24,7 @@ private
 
 open import Factorial.PlusOneLC
 open import MLTT.Spartan
+open import MLTT.Two-Properties
 open import MLTT.Plus-Properties
 open import UF.Base
 open import UF.DiscreteAndSeparated
@@ -31,8 +32,12 @@ open import UF.Embeddings
 open import UF.Equiv
 open import UF.EquivalenceExamples
 open import UF.Equiv-FunExt
+open import UF.Subsingletons
+open import UF.Subsingletons-Properties
 open import UF.Subsingletons-FunExt
 open import UF.Sets
+open import UF.Sets-Properties
+open import UF.UniverseEmbedding
 open import ReflexiveGraphs.Constructions using
              (refl-graph-×; cotensor-refl-graph; Δ; total-refl-graph)
 open import ReflexiveGraphs.Displayed
@@ -68,15 +73,111 @@ Dedekind-Infinite 𝓤 = Σ I ꞉ 𝓤 ̇ , is-dedekind-infinite-set I
 
 \end{code}
 
-We will now give some examples of large* dedekind infinite sets.
+We now give some examples of large* dedekind infinite sets.
 
 *By large we mean the underlying type itself lives in a successor universe.*
 
+----------------------------------------------------------------------------
+
 Example 1:
 
-Rigid "encodings" of Nat.
+TODO: Description
 
+\begin{code}
 
+module _ (𝓤 : Universe) where
+
+ Church-Nat : 𝓤 ⁺ ̇
+ Church-Nat = (X : hSet 𝓤)
+            → underlying-set X
+            → (underlying-set X → underlying-set X)
+            → underlying-set X
+
+ Church-Nat-is-Set : is-set Church-Nat
+ Church-Nat-is-Set = Π-is-set fe (λ (_ , X-set) → Π₂-is-set fe (λ _ _ → X-set))
+
+ _×-set_ : (X Y : hSet 𝓤) → hSet 𝓤
+ (X , X-set) ×-set (Y , Y-set) = ((X × Y) , ×-is-set X-set Y-set)
+
+ Church-pred : Church-Nat → Church-Nat
+ Church-pred n X xz xs = pr₁ (n (X ×-set X) (xz , xz) (λ (_ , p) → (p , xs p)))
+
+ Church-zero : Church-Nat
+ Church-zero X xz xs = xz
+
+ Church-suc : Church-Nat → Church-Nat
+ Church-suc n X xz xs = xs (n X xz xs)
+
+ _ : Church-pred (Church-suc Church-zero) ＝ Church-zero
+ _ = refl
+
+ Church-pred-cancels : Church-Nat → (𝓤 ⁺) ̇
+ Church-pred-cancels n = Church-pred (Church-suc n) ＝ n
+
+ Church-pred-cancels-is-prop : (n : Church-Nat) → is-prop (Church-pred-cancels n)
+ Church-pred-cancels-is-prop n = Church-Nat-is-Set
+
+ PredNat : (𝓤 ⁺) ̇
+ PredNat = Σ n ꞉ Church-Nat , Church-pred-cancels n
+
+ PredNat-is-set : is-set PredNat
+ PredNat-is-set
+  = Σ-is-set Church-Nat-is-Set (λ - → props-are-sets (Church-pred-cancels-is-prop -))
+
+ pred-cancels-zero : Church-pred-cancels Church-zero
+ pred-cancels-zero = refl
+
+ pred-cancels-suc : (n : Church-Nat)
+                  → Church-pred-cancels n
+                  → Church-pred-cancels (Church-suc n)
+ pred-cancels-suc n pred-can
+  = dfunext fe (λ X → dfunext fe (λ xz → dfunext fe (λ xs → ap xs (I X xz xs))))
+  where
+   I : (X : hSet 𝓤)
+     → (xz : underlying-set X)
+     → (xs : underlying-set X → underlying-set X)
+     → (Church-pred (Church-suc n)) X xz xs ＝ n X xz xs
+   I X xz xs = happly (happly (happly pred-can X) xz) xs
+
+ suc-is-injective : (n m : Church-Nat)
+                  → Church-pred-cancels n
+                  → Church-pred-cancels m
+                  → Church-suc n ＝ Church-suc m
+                  → n ＝ m
+ suc-is-injective n m pred-can-n pred-can-m suc-n＝suc-m
+  = n                           ＝⟨ pred-can-n ⁻¹ ⟩
+    Church-pred (Church-suc n)  ＝⟨ ap Church-pred suc-n＝suc-m ⟩
+    Church-pred (Church-suc m)  ＝⟨ pred-can-m ⟩
+    m                           ∎
+
+ suc-zero-disjoint : (n : Church-Nat)
+                   → ¬ (Church-suc n ＝ Church-zero)
+ suc-zero-disjoint n suc-n＝zero = zero-is-not-one II
+  where
+   𝟚-set : hSet 𝓤
+   𝟚-set = (Lift 𝓤 𝟚 , equiv-to-set (Lift-≃ 𝓤 𝟚) 𝟚-is-set)
+   I : lift 𝓤 ₀ ＝ lift 𝓤 ₁
+   I = happly (happly (happly suc-n＝zero 𝟚-set) (lift 𝓤 ₁)) (λ _ → lift 𝓤 ₀)
+   II : ₀ ＝ ₁
+   II = ₀                 ＝⟨ ε-Lift 𝓤 ₀ ⁻¹ ⟩
+        lower (lift 𝓤 ₀)  ＝⟨ ap lower I ⟩
+        lower (lift 𝓤 ₁)  ＝⟨ ε-Lift 𝓤 ₁ ⟩
+        ₁                 ∎
+
+ open is-dedekind-infinite-set
+
+ Pred-Nat-is-dedekind-infinite : is-dedekind-infinite-set PredNat
+ Pred-Nat-is-dedekind-infinite .is-set-Inf = PredNat-is-set
+ Pred-Nat-is-dedekind-infinite .el-Inf = (Church-zero , pred-cancels-zero)
+ Pred-Nat-is-dedekind-infinite .map-Inf (n , pred-can-n)
+  = (Church-suc n , pred-cancels-suc n pred-can-n)
+ Pred-Nat-is-dedekind-infinite .map-inj (n , pred-can-n) (m , pred-can-m) suc-n＝suc-m
+  = to-subtype-＝ Church-pred-cancels-is-prop
+     (suc-is-injective n m pred-can-n pred-can-m (ap pr₁ suc-n＝suc-m))
+ Pred-Nat-is-dedekind-infinite .el-not-img (n , pred-can-n) suc＝zero
+  = suc-zero-disjoint n (ap pr₁ suc＝zero)
+
+\end{code}
 
 ----------------------------------------------------------------------------
 
@@ -90,10 +191,15 @@ morphism of N+1-algebras (X , x₀ , s) and (Y , y₀ , s') is a map f : X → Y
 that f(x₀) ＝ y₀ and s' ∘ f ∼ f ∘ s. Finally, and isomorphism of N+1-algebras is
 a morphism for which f : X → Y is an equivalence. We say thatan N+1-algebra is
 rigid if the type of automorphisms is contractible (another way to say this is
-there are no non-trivial automorphisms).
+there are no non-trivial automorphisms). Using univalence we can show that the
+type of rigid N+1-algebras is a dedekind infinite set.
 
-Using univalence we can show that the type of rigid N+1-algebras is a dedekind
-infinite set.
+Note: This is the final version of our initial idea, which was to construct a
+dedekind infinite type out of a structure pair with contractible structured
+automorphisms. We then realized we could remove the univalence requirement using
+Church numerals (see Example 1) and the result is a much simpler construction
+of a dedekind infinite set. We will maintain the code that follows if only for
+historical context.
 
 \begin{code}
 
@@ -182,7 +288,7 @@ module _ (𝓤 : Universe) where
 
 \end{code}
 
-We now give the characterization of identity.
+We now give the characterization of the identity type of N+1-algebras.
 
 \begin{code}
 
@@ -197,7 +303,8 @@ We now give the characterization of identity.
 
 \end{code}
 
-We now give a characterization of the identity type of N+1 morphisms.
+Using similar machinary we give a characterization of the identity type of morphisms
+of N+1-Algebras.
 
 \begin{code}
 
@@ -255,6 +362,13 @@ We now give a characterization of the identity type of N+1 morphisms.
       (total-refl-graph (X ➙ Δ Y) (disp± (X ➙ Δ Y) (→N+1-unbiased-lens 𝓧 𝓨)) ,
         →N+1-unbiased-lens-total-univalent 𝓧 𝓨) 𝓯 𝓰
 
+\end{code}
+
+Since we will use this characterization heavily we will give a name to the maps
+going foreward and backward along the equivalence.
+
+\begin{code}
+
  →N+1-＝-char-foreward
   : (𝓧@(X , x₀ , s) : N+1-Algebra 𝓤) (𝓨@(Y , y₀ , s') : N+1-Algebra 𝓤)
   → (𝓯@(f , f-point , f-comm) 𝓰@(g , g-point , g-comm) : 𝓧 →N+1 𝓨)
@@ -273,7 +387,7 @@ We now give a characterization of the identity type of N+1 morphisms.
 
 \end{code}
 
-We will now construct a point of N+1-Algebra and endomap on N+1-Algebra which
+We will now construct the point of N+1-Algebra and an endomap on N+1-Algebra's which
 is injective by not surjective with respect to ≅N+1.
 
 \begin{code}
@@ -302,7 +416,8 @@ is injective by not surjective with respect to ≅N+1.
 \end{code}
 
 To show that succ is injective we need some boiler plate that allows us to create
-a new map X → Y, from a left-cancellable map X + 1 → Y + 1.
+a new map X → Y, from a left-cancellable map X + 1 → Y + 1. This machinary will
+also be useful in showing the rigidity (to be defined) is closed under the successor.
 
 \begin{code}
 
@@ -399,8 +514,7 @@ a new map X → Y, from a left-cancellable map X + 1 → Y + 1.
   
 \end{code}
 
-We define the type of rigid N+1-algebras, characterize the identity type and
-use univalence to show that this type is a set.
+We define the type of rigid N+1-algebras, characterize the identity type.
 
 \begin{code}
 
@@ -534,6 +648,13 @@ module _ {𝓤 : Universe} where
  rigid-succ-N+1 : Rigid-N+1-Algebra 𝓤 → Rigid-N+1-Algebra 𝓤
  rigid-succ-N+1 (𝓧 , 𝓧-rigid) = (succ-N+1 𝓤 𝓧 , succ-N+1-is-rigid 𝓧 𝓧-rigid)
 
+\end{code}
+
+We use the univalent characterization to show that the type of rigid N+1-Algebras is
+a set.
+
+\begin{code}
+
  Rigid-N+1-Algebra-is-set : is-set (Rigid-N+1-Algebra 𝓤)
  Rigid-N+1-Algebra-is-set {(𝓧 , 𝓧-rigid)} {(𝓨 , 𝓨-rigid)} p q
   = ap-right-inverse' q II ∙ refl-left-neutral
@@ -551,6 +672,12 @@ module _ {𝓤 : Universe} where
      IV = ap ⌜ e ⌝⁻¹ I
      V = inverses-are-retractions' e refl
 
+\end{code}
+
+We show that the operations on rigid N+1-Algebras maintain their disjointness.
+
+\begin{code}
+
  rigid-point-is-not-succ : (𝓧 : Rigid-N+1-Algebra 𝓤)
                          → ¬ (rigid-succ-N+1 𝓧 ＝ rigid-point-N+1)
  rigid-point-is-not-succ (𝓧 , 𝓧-rigid) p = point-is-not-succ-N+1 𝓤 𝓧 e
@@ -563,8 +690,8 @@ module _ {𝓤 : Universe} where
 
 \end{code}
 
-Finally, we show that injectivity with respect to ≅N+1 can be upgraded, via univalence,
-to identification.
+Finally, we show that injectivity with respect to ≅N+1 can be upgraded, via the
+univalent characterization, to an identification.
 
 \begin{code}
 
