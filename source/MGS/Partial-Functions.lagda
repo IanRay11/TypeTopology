@@ -2,8 +2,8 @@ Martin Escardo 1st May 2020.
 
 This is ported from the Midlands Graduate School 2019 lecture notes
 
- https://www.cs.bham.ac.uk/~mhe/HoTT-UF.in-Agda-Lecture-Notes/HoTT-UF-Agda.html
- https://github.com/martinescardo/HoTT-UF.Agda-Lecture-Notes
+ https://www.cs.bham.ac.uk/~mhe/HoTT-UF-in-Agda-Lecture-Notes/HoTT-UF-Agda.html
+ https://github.com/martinescardo/HoTT-UF-Agda-Lecture-Notes
 
 \begin{code}
 
@@ -32,8 +32,9 @@ _[_,_] :  {X : 𝓤 ̇ } {A : X → 𝓥 ̇ } (f : Πₚ A) (x : X) → is-defin
 (R , s) [ x , (a , r)] = a
 
 _＝ₖ_ : {X : 𝓤 ̇ } {A : X → 𝓥 ̇ } → Πₚ A → Πₚ A → 𝓤 ⊔ 𝓥 ̇
-f ＝ₖ g = ∀ x → (is-defined f x ↔ is-defined g x)
-             × ((i : is-defined f x) (j : is-defined g x) → f [ x , i ] ＝ g [ x , j ])
+f ＝ₖ g
+ = ∀ x → (is-defined f x ⇔ is-defined g x)
+       × ((i : is-defined f x) (j : is-defined g x) → f [ x , i ] ＝ g [ x , j ])
 
 module μ-operator (fe : dfunext 𝓤₀ 𝓤₀) where
 

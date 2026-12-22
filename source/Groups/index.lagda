@@ -1,4 +1,4 @@
-Ettore Aldrovandi, Keri D'Angelo, Marc Bezem and Martin Escardo, 2022-2026.
+Aldrovandi, D'Angelo, Bezem, Biocini, Coquand, Dybjer and Escardo, 2022-2026.
 
 \begin{code}
 
@@ -10,9 +10,11 @@ import Groups.Type               -- [1]
 import Groups.Subgroups          -- [1], copied to this place [3]
 import Groups.Free               -- [2]
 import Groups.Large              -- [2]
+import Groups.MoreGroupsArticle  -- [2]
 import Groups.Aut                -- [3]
 import Groups.Cokernel           -- [3]
 import Groups.GroupActions       -- [3]
+import Groups.GroupStructureGivesEM -- [1]
 import Groups.Homomorphisms      -- [3]
 import Groups.Image              -- [3]
 import Groups.Kernel             -- [3]

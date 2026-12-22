@@ -165,7 +165,7 @@ check.
    Informatics
    (LIPIcs)][LIPICS],
    Proceedings of [CSL
-   2017](https://www.math-stockholm.se/konferenser-och-akti/logic-in-stockholm-2/26th-eacsl-annual-co/computer-science-logic-2017-august-20-24-1.717663).
+   2017](https://drops.dagstuhl.de/entities/volume/LIPIcs-volume-82).
 
    https://doi.org/10.4230/LIPIcs.CSL.2017.21
 
@@ -293,15 +293,17 @@ check.
    https://arxiv.org/abs/2501.14542v4
 
 1. [Martin H. Escardo](https://www.cs.bham.ac.uk/~mhe/), [Bruno da Rocha Paiva](https://brunorochapaiva.github.io/), [Vincent Rahli](https://www.cs.bham.ac.uk/~rahliv/) and [Ayberk Tosun](https://ayberkt.xyz/).
-   *Internal Effectful Forcing in System T*. [FSCD'2025](https://fscd2025.github.io/).
+   *Internal Effectful Forcing in System T*. [FSCD'2025](https://fscd2025.github.io/),
+   LIPIcs, Volume 337. 2025.
 
+   https://doi.org/10.4230/LIPIcs.FSCD.2025.19 \
    https://doi.org/10.48550/arXiv.2505.11055
 
 1. [Ayberk Tosun](https://ayberkt.xyz/). *Constructive and Predicative Locale Theory in Univalent
    Foundations*. PhD thesis. School of Computer Science, University of
    Birmingham, UK. Submitted: 30 November 2024; accepted: 3 June 2025.
 
-   https://etheses.bham.ac.uk/id/eprint/16416/
+   https://etheses.bham.ac.uk/id/eprint/16416/ \
    Updated versions: \
    https://arxiv.org/abs/2603.01308
 
@@ -322,11 +324,11 @@ check.
    https://doi.org/10.1016/j.jpaa.2025.108072
 
 1. [Tom de Jong](https://tdejong.com/) and [Martín H. Escardó](https://www.cs.bham.ac.uk/~mhe/). *Examples and counterexamples of
-   injective types*. January 2026, accepted for publication in
-   Ann. Pure Appl. Logic 30th August 2026.
+   injective types*. [Annals of Pure and Applied Logic][APAL], Volume 178,
+   Issue 2, article 103829. February 2027.
 
+   https://doi.org/10.1016/j.apal.2026.103829 \
    https://doi.org/10.48550/arxiv.2601.12536
-   https://doi.org/10.1016/j.apal.2026.103829
 
 1. [Anna Williams](https://anna-maths.xyz/). *Formalising Displayed Categories with Univalent Foundations*.
    MSci project, School of Computer Science, University of Birmingham, UK, 2026.
@@ -341,14 +343,24 @@ check.
    https://www.cs.bham.ac.uk/~mhe/TypeTopology/TypeTopology.CompactTotallySeparatedTypesArticle.html
 
 1. [Tom de Jong](https://tdejong.com/), [Nicolai Kraus](https://nicolaikraus.github.io/), [Fredrik Nordvall Forsberg](https://fredriknf.com/) and
-   [Chuangjie Xu](https://cj-xu.github.io/). *Construtive Ordinal Exponentiation*. September 2025, accepted for
-   publication in the [Journal of the ACM][JACM] 2nd October 2026. \
+   [Chuangjie Xu](https://cj-xu.github.io/). *Constructive Ordinal Exponentiation*.
+   [Journal of the ACM][JACM]. Published online 17th November 2026. \
    This is an invited, expanded journal version of the LICS paper *Ordinal
    Exponentiation in Homotopy Type Theory*.
 
+   https://doi.org/10.1145/3864019 \
    https://arxiv.org/abs/2501.14542v6
 
-[CSL21]:  https://csl2021.fmf.uni-lj.si/
+1. [Martín H. Escardó](https://www.cs.bham.ac.uk/~mhe/) and [Paulo Oliva](https://paulooliva.github.io/). *Alpha-Beta Pruning via Monadic Continuations*,
+   preprint, 24th November 2026.
+
+   https://doi.org/10.48550/arXiv.2611.32320
+
+   Agda companion and Haskell programs. \
+   https://www.cs.bham.ac.uk/~mhe/TypeTopology/Games.AlphaBeta.index.html \
+   https://www.cs.bham.ac.uk/~mhe/papers/alpha-beta-pruning/
+
+[CSL21]:  https://drops.dagstuhl.de/entities/volume/LIPIcs-volume-183
 [FSCD21]: https://fscd2021.dc.uba.ar/
 [LICS21]: https://easyconferences.eu/lics2021/
 [LICS23]: https://lics.siglog.org/lics23/
@@ -358,6 +370,7 @@ check.
 [MSCS]: https://www.cambridge.org/core/journals/mathematical-structures-in-computer-science
 [LIPICS]: https://www.dagstuhl.de/en/publishing/series/details/LIPIcs
 [JPAA]: https://www.sciencedirect.com/journal/journal-of-pure-and-applied-algebra
+[APAL]: https://www.sciencedirect.com/journal/annals-of-pure-and-applied-logic
 [JACM]: https://dl.acm.org/journal/jacm/
 
 ## Current TypeTopology contributors in alphabetical order of first name
@@ -385,7 +398,7 @@ Please add yourself the first time you contribute. Use your adopted name, and no
 * [J. A. Carr](https://github.com/jasoncarr0)
 * [Jakub Opršal](https://jakub-oprsal.info/)
 * [Jon Sterling](https://www.jonmsterling.com/)
-* [Kelton OBrien](https://keltono.net/)
+* [Kelton OBrien](https://github.com/keltono)
 * [Keri D'Angelo](https://github.com/keridangelo)
 * [Lane Biocini](https://github.com/biocini)
 * [Marc Bezem](https://www4.uib.no/en/find-employees/marc.bezem)
@@ -397,6 +410,7 @@ Please add yourself the first time you contribute. Use your adopted name, and no
 * [Paulo Oliva](https://paulooliva.github.io/)
 * [Peter Dybjer](https://www.chalmers.se/en/persons/peterd/)
 * [Simcha van Collem](https://simchavc.github.io/)
+* [Theo Hepburn](https://github.com/theoxiii)
 * [Thierry Coquand](https://www.chalmers.se/en/persons/coquand/)
 * [Todd Waugh Ambridge](https://www.cs.bham.ac.uk/~txw467/)
 * [Tom de Jong](https://tdejong.com/)
