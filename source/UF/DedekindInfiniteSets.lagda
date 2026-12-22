@@ -22,6 +22,7 @@ private
  fe' : FunExt
  fe' 𝓤 𝓥 = fe {𝓤} {𝓥}
 
+open import Factorial.PlusOneLC
 open import MLTT.Spartan
 open import MLTT.Plus-Properties
 open import UF.Base
@@ -246,6 +247,22 @@ We now give a characterization of the identity type of N+1 morphisms.
       (total-refl-graph (X ➙ Δ Y) (disp± (X ➙ Δ Y) (→N+1-unbiased-lens 𝓧 𝓨)) ,
         →N+1-unbiased-lens-total-univalent 𝓧 𝓨) 𝓯 𝓰
 
+ →N+1-＝-char-foreward
+  : (𝓧@(X , x₀ , s) : N+1-Algebra 𝓤) (𝓨@(Y , y₀ , s') : N+1-Algebra 𝓤)
+  → (𝓯@(f , f-point , f-comm) 𝓰@(g , g-point , g-comm) : 𝓧 →N+1 𝓨)
+  → (𝓯 ＝ 𝓰)
+  → (Σ H ꞉ (f ∼ g) , (f-point ＝ H x₀ ∙ g-point)
+                   × (∼-trans f-comm (∼-ap-∘ s' H) ＝ ∼-trans (H ∘ s) g-comm))
+ →N+1-＝-char-foreward 𝓧 𝓨 𝓯 𝓰 = ⌜ (→N+1-＝-characterization 𝓧 𝓨 𝓯 𝓰) ⌝
+
+ →N+1-＝-char-backward
+  : (𝓧@(X , x₀ , s) : N+1-Algebra 𝓤) (𝓨@(Y , y₀ , s') : N+1-Algebra 𝓤)
+  → (𝓯@(f , f-point , f-comm) 𝓰@(g , g-point , g-comm) : 𝓧 →N+1 𝓨)
+  → (Σ H ꞉ (f ∼ g) , (f-point ＝ H x₀ ∙ g-point)
+                   × (∼-trans f-comm (∼-ap-∘ s' H) ＝ ∼-trans (H ∘ s) g-comm))
+  → (𝓯 ＝ 𝓰)
+ →N+1-＝-char-backward 𝓧 𝓨 𝓯 𝓰 = ⌜ (→N+1-＝-characterization 𝓧 𝓨 𝓯 𝓰) ⌝⁻¹
+
 \end{code}
 
 We will now construct a point of N+1-Algebra and endomap on N+1-Algebra which
@@ -264,100 +281,115 @@ is injective by not surjective with respect to ≅N+1.
    s+ (inr ⋆) = inl x₀
 
  point-is-not-succ-N+1 : (𝓧 : N+1-Algebra 𝓤)
-                       → ¬ (point-N+1 ＝ succ-N+1 𝓧)
+                       → ¬ (succ-N+1 𝓧 ＝ point-N+1)
  point-is-not-succ-N+1 (X , x₀ , s) point＝map𝓧 = ⌜ X≃𝟘 ⌝ x₀
   where
-   𝟙＝X+𝟙 : 𝟙 ＝ X + 𝟙
+   𝟙＝X+𝟙 : X + 𝟙 ＝ 𝟙
    𝟙＝X+𝟙 = ap pr₁ point＝map𝓧
    X+𝟙≃𝟙 : X + 𝟙 ≃ 𝟙
-   X+𝟙≃𝟙 = idtoeq (X + 𝟙) 𝟙 (𝟙＝X+𝟙 ⁻¹)
+   X+𝟙≃𝟙 = idtoeq (X + 𝟙) 𝟙 𝟙＝X+𝟙
    X≃𝟘 : X ≃ 𝟘
    X≃𝟘 = adjoined-point-contractible-implies-empty X X+𝟙≃𝟙
 
- succ-lc-map : {𝓧@(X , _) 𝓨@(Y , _) : N+1-Algebra 𝓤}
-             → ((f , _) : succ-N+1 𝓧 →N+1 succ-N+1 𝓨)
-             → left-cancellable f
-             → X → Y
- succ-lc-map (f , f-point , _) f-lc x = pr₁ (inl-preservation f f-point f-lc x)
+\end{code}
 
- succ-lc-map∼ : {𝓧@(X , _) 𝓨@(Y , _) : N+1-Algebra 𝓤}
-              → (𝓯@(f , _) : succ-N+1 𝓧 →N+1 succ-N+1 𝓨)
-              → (f-lc : left-cancellable f)
-              → (x : X) → f (inl x) ＝ inl (succ-lc-map 𝓯 f-lc x)
- succ-lc-map∼ (f , f-point , _) f-lc x = pr₂ (inl-preservation f f-point f-lc x)
+To show that succ is injective we need some boiler plate that allows us to create
+a new map X → Y, from an left-cancellable map X + 1 → Y + 1.
 
- succ-lc-map-point : {𝓧@(X , x₀ , _) 𝓨@(Y , y₀ , _) : N+1-Algebra 𝓤}
-                   → (𝓯@(f , _) : succ-N+1 𝓧 →N+1 succ-N+1 𝓨)
-                   → (f-lc : left-cancellable f)
-                   → succ-lc-map 𝓯 f-lc x₀ ＝ y₀
- succ-lc-map-point {(X , x₀ , s)} {(Y , y₀ , s')} 𝓯@(f , f-point , f-comm) f-lc
-  = inl-lc (inl (f' x₀)                ＝⟨ f∼f' x₀ ⁻¹ ⟩
-            f (inl x₀)                 ＝⟨by-definition⟩
-            f (s+ X x₀ s (inr ⋆))      ＝⟨ f-comm (inr ⋆) ⟩
-            s+ Y y₀ s' (f (inr ⋆))     ＝⟨ ap (s+ Y y₀ s') f-point ⟩
-            s+ Y y₀ s' (inr ⋆)         ＝⟨by-definition⟩
-            inl y₀                     ∎)
-  where
-   open succ-data
-   f' = succ-lc-map 𝓯 f-lc
-   f∼f' = succ-lc-map∼ 𝓯 f-lc
+\begin{code}
 
- succ-lc-map-comm : {𝓧@(X , x₀ , s) 𝓨@(Y , y₀ , s') : N+1-Algebra 𝓤}
-                  → (𝓯@(f , _) : succ-N+1 𝓧 →N+1 succ-N+1 𝓨)
-                  → (f-lc : left-cancellable f)
-                  → succ-lc-map 𝓯 f-lc ∘ s ∼ s' ∘ succ-lc-map 𝓯 f-lc
- succ-lc-map-comm {(X , x₀ , s)} {(Y , y₀ , s')} 𝓯@(f , f-point , f-comm) f-lc x
-  = inl-lc (inl (f' (s x))           ＝⟨ f∼f' (s x) ⁻¹ ⟩
-            f (inl (s x))            ＝⟨by-definition⟩
-            f (s+ X x₀ s (inl x))    ＝⟨ f-comm (inl x) ⟩
-            s+ Y y₀ s' (f (inl x))   ＝⟨ ap (s+ Y y₀ s') (f∼f' x) ⟩
-            s+ Y y₀ s' (inl (f' x))  ＝⟨by-definition⟩
-            inl (s' (f' x))          ∎)
-  where
-   open succ-data
-   f' = succ-lc-map (f , f-point , f-comm) f-lc
-   f∼f' = succ-lc-map∼ (f , f-point , f-comm) f-lc
+ module succ-lc (𝓧@(X , x₀ , s) 𝓨@(Y , y₀ , s') : N+1-Algebra 𝓤)
+                (𝓯@(f ,  f-point , f-comm) : succ-N+1 𝓧 →N+1 succ-N+1 𝓨)
+                (f-lc : left-cancellable f)
+        where
 
- succ-lc-→N+1 : (𝓧 𝓨 : N+1-Algebra 𝓤)
-              → ((f , _) : succ-N+1 𝓧 →N+1 succ-N+1 𝓨)
-              → left-cancellable f
-              → 𝓧 →N+1 𝓨
- succ-lc-→N+1 𝓧@(X , x₀ , s) 𝓨@(Y , y₀ , s') 𝓯@(f , f-point , f-comm) f-lc
-  = (succ-lc-map 𝓯 f-lc , succ-lc-map-point 𝓯 f-lc , succ-lc-map-comm 𝓯 f-lc) 
+  open succ-data
+
+  succ-lc-map : X → Y
+  succ-lc-map x = pr₁ (inl-preservation f f-point f-lc x)
+
+  succ-lc∼ : (x : X) → f (inl x) ＝ inl (succ-lc-map x)
+  succ-lc∼ x = pr₂ (inl-preservation f f-point f-lc x)
+
+  succ-lc-point : succ-lc-map x₀ ＝ y₀
+  succ-lc-point
+   = inl-lc (succ-lc∼ x₀ ⁻¹ ∙ f-comm (inr ⋆) ∙ ap (s+ Y y₀ s') f-point)
+  {- inl-lc (inl (succ-lc-map x₀)  ＝⟨ succ-lc-map∼ x₀ ⁻¹ ⟩
+     f (inl x₀)                    ＝⟨by-definition⟩
+     f (s+ X x₀ s (inr ⋆))         ＝⟨ f-comm (inr ⋆) ⟩
+     s+ Y y₀ s' (f (inr ⋆))        ＝⟨ ap (s+ Y y₀ s') f-point ⟩
+     s+ Y y₀ s' (inr ⋆)            ＝⟨by-definition⟩
+     inl y₀                        ∎) -}
+
+  succ-lc-comm : succ-lc-map ∘ s ∼ s' ∘ succ-lc-map
+  succ-lc-comm x
+   = inl-lc (succ-lc∼ (s x) ⁻¹ ∙ f-comm (inl x) ∙ ap (s+ Y y₀ s') (succ-lc∼ x))
+   {- inl-lc (inl (succ-lc-map (s x))   ＝⟨ succ-lc-map∼ (s x) ⁻¹ ⟩
+      f (inl (s x))                     ＝⟨by-definition⟩
+      f (s+ X x₀ s (inl x))             ＝⟨ f-comm (inl x) ⟩
+      s+ Y y₀ s' (f (inl x))            ＝⟨ ap (s+ Y y₀ s') (succ-lc-map∼ x) ⟩
+      s+ Y y₀ s' (inl (succ-lc-map x))  ＝⟨by-definition⟩
+      inl (s' (succ-lc-map x))          ∎) -}
+
+  succ-lc-comm-lemma : (x : X)
+                     → succ-lc∼ (s x) ∙ ap inl (succ-lc-comm x)
+                     ＝ f-comm (inl x) ∙ ap (s+ Y y₀ s') (succ-lc∼ x)
+  succ-lc-comm-lemma x
+   = succ-lc∼ (s x) ∙ ap inl (succ-lc-comm x)                             ＝⟨ I ⟩
+     succ-lc∼ (s x) ∙
+     (succ-lc∼ (s x) ⁻¹ ∙ f-comm (inl x) ∙ ap (s+ Y y₀ s') (succ-lc∼ x))  ＝⟨ II ⟩
+     succ-lc∼ (s x) ∙ succ-lc∼ (s x) ⁻¹
+      ∙ (f-comm (inl x) ∙ ap (s+ Y y₀ s') (succ-lc∼ x))                   ＝⟨ III ⟩
+     f-comm (inl x) ∙ ap (s+ Y y₀ s') (succ-lc∼ x)                        ∎
+   where
+    I = ap (succ-lc∼ (s x) ∙_) (inl-lc-is-section
+            (succ-lc∼ (s x) ⁻¹ ∙ f-comm (inl x) ∙ ap (s+ Y y₀ s') (succ-lc∼ x)))
+    II = ap (succ-lc∼ (s x) ∙_) (∙assoc (succ-lc∼ (s x) ⁻¹) (f-comm (inl x))
+                                        (ap (s+ Y y₀ s') (succ-lc∼ x))) ∙
+         ∙assoc (succ-lc∼ (s x)) (succ-lc∼ (s x) ⁻¹)
+                (f-comm (inl x) ∙ ap (s+ Y y₀ s') (succ-lc∼ x)) ⁻¹
+    III = ap (_∙ (f-comm (inl x) ∙ ap (s+ Y y₀ s') (succ-lc∼ x)))
+             (right-inverse (succ-lc∼ (s x)) ⁻¹) ∙ refl-left-neutral
+
+  succ-lc-→N+1 : 𝓧 →N+1 𝓨
+  succ-lc-→N+1
+   = (succ-lc-map , succ-lc-point , succ-lc-comm)
+
+  succ-lc-is-equiv : is-equiv f → is-equiv succ-lc-map
+  succ-lc-is-equiv f-equiv
+   = vv-equivs-are-equivs succ-lc-map
+      (λ (y : Y) → equiv-to-singleton (I y) (equivs-are-vv-equivs f f-equiv (inl y)))
+   where
+    module succ-inj where
+    I : (y : Y) → fiber succ-lc-map y ≃ fiber f (inl y)
+    I y = (Σ x ꞉ X , succ-lc-map x ＝ y)                     ≃⟨ III ⟩
+          (Σ x ꞉ X , inl (succ-lc-map x) ＝ inl y)   ≃⟨ IV ⟩
+          (Σ x ꞉ X , f (inl x) ＝ inl y)                     ≃⟨ V ⟩
+          (Σ x ꞉ X + 𝟙 , f x ＝ inl y)                       ■
+     where
+      II = inl-is-embedding Y 𝟙 
+      III = Σ-cong
+             (λ - → (ap inl , embedding-gives-embedding' inl II (succ-lc-map -) y))
+      IV = Σ-cong (λ - → ＝-cong-l (inl (succ-lc-map -)) (inl y) (succ-lc∼ - ⁻¹))
+      m : (Σ x ꞉ X , f (inl x) ＝ inl y) → (Σ x ꞉ X + 𝟙 , f x ＝ inl y)
+      m (x , p) = (inl x , p)
+      m' : (Σ x ꞉ X + 𝟙 , f x ＝ inl y) → (Σ x ꞉ X , f (inl x) ＝ inl y)
+      m' (inl x , p) = (x , p)
+      m' (inr ⋆ , p) = 𝟘-elim (+disjoint (p ⁻¹ ∙ f-point))
+      mm'∼id : m ∘ m' ∼ id
+      mm'∼id (inl x , p) = refl
+      mm'∼id (inr ⋆ , p) = 𝟘-elim (+disjoint (p ⁻¹ ∙ f-point))
+      V = (m , qinvs-are-equivs m (m' , ∼-refl , mm'∼id)) 
 
  succ-injective-N+1 : (𝓧 𝓨 : N+1-Algebra 𝓤)
                     → succ-N+1 𝓧 ≅N+1 succ-N+1 𝓨
                     → 𝓧 ≅N+1 𝓨
  succ-injective-N+1
   𝓧@(X , x₀ , s) 𝓨@(Y , y₀ , s') (𝓯@(f , f-point , f-comm) , f-equiv)
-  = (succ-lc-→N+1 𝓧 𝓨 𝓯 (equivs-are-lc f f-equiv) , succ-lc-map-is-equiv)
-  module succ-inj where
-   f' = succ-lc-map 𝓯 (equivs-are-lc f f-equiv)
-   f∼f' = succ-lc-map∼ 𝓯 (equivs-are-lc f f-equiv)
-   succ-lc-map-is-equiv : is-equiv f'
-   succ-lc-map-is-equiv = vv-equivs-are-equivs f'
-                           (λ (y : Y) → equiv-to-singleton (I y)
-                                         (equivs-are-vv-equivs f f-equiv (inl y)))
-    where
-     I : (y : Y) → fiber f' y ≃ fiber f (inl y)
-     I y = (Σ x ꞉ X , f' x ＝ y)                     ≃⟨ III ⟩
-           (Σ x ꞉ X , inl {𝓤} {𝓤} (f' x) ＝ inl y)   ≃⟨ IV ⟩
-           (Σ x ꞉ X , f (inl x) ＝ inl y)            ≃⟨ V ⟩
-           (Σ x ꞉ X + 𝟙 , f x ＝ inl y)              ■
-      where
-       II = inl-is-embedding Y 𝟙 
-       III = Σ-cong (λ - → (ap inl , embedding-gives-embedding' inl II (f' -) y))
-       IV = Σ-cong (λ - → ＝-cong-l (inl (f' -)) (inl y) (f∼f' - ⁻¹))
-       m : (Σ x ꞉ X , f (inl x) ＝ inl y) → (Σ x ꞉ X + 𝟙 , f x ＝ inl y)
-       m (x , p) = (inl x , p)
-       m' : (Σ x ꞉ X + 𝟙 , f x ＝ inl y) → (Σ x ꞉ X , f (inl x) ＝ inl y)
-       m' (inl x , p) = (x , p)
-       m' (inr ⋆ , p) = 𝟘-elim (+disjoint (p ⁻¹ ∙ f-point))
-       mm'∼id : m ∘ m' ∼ id
-       mm'∼id (inl x , p) = refl
-       mm'∼id (inr ⋆ , p) = 𝟘-elim (+disjoint (p ⁻¹ ∙ f-point))
-       V = (m , qinvs-are-equivs m (m' , ∼-refl , mm'∼id))
-
+  = (succ-lc-→N+1 , succ-lc-is-equiv f-equiv)
+  where
+   open succ-lc 𝓧 𝓨 𝓯 (equivs-are-lc f f-equiv)
+  
 \end{code}
 
 We define the type of rigid N+1-algebras, characterize the identity type and
@@ -401,10 +433,9 @@ module _ {𝓤 : Universe} where
     = to-subtype-＝ (λ (- , _) → being-equiv-is-prop fe' -)
        (⌜ (→N+1-＝-characterization 𝓤 (point-N+1 𝓤) (point-N+1 𝓤) point-N+1-map
             ((f , f-point , f-comm))) ⌝⁻¹
-        ((λ _ → 𝟙-is-prop ⋆ ⋆)
+       ((λ _ → 𝟙-is-prop ⋆ ⋆)
          , 𝟙-is-set (𝟙-is-prop ⋆ ⋆) (𝟙-is-prop ⋆ ⋆ ∙ f-point)
-         , dfunext fe (λ - → 𝟙-is-set (𝟙-is-prop ⋆ ⋆)
-                      (𝟙-is-prop ⋆ ⋆ ∙ f-comm -))))
+         , dfunext fe (λ - → 𝟙-is-set (𝟙-is-prop ⋆ ⋆) (𝟙-is-prop ⋆ ⋆ ∙ f-comm -))))
 
  rigid-point-N+1 : Rigid-N+1-Algebra 𝓤
  rigid-point-N+1 = (point-N+1 𝓤 , point-N+1-is-rigid)
@@ -412,86 +443,134 @@ module _ {𝓤 : Universe} where
  succ-N+1-is-rigid : (𝓧 : N+1-Algebra 𝓤)
                    → is-contr (𝓧 ≅N+1 𝓧)
                    → is-contr (succ-N+1 𝓤 𝓧 ≅N+1 succ-N+1 𝓤 𝓧)
- succ-N+1-is-rigid
-  𝓧@(X , x₀ , s) (𝓰@((g , g-point , g-comm) , g-equiv) , 𝓰-central)
-  = (((g+ , refl , g+-comm) , ⌜⌝-is-equiv (Ap+ 𝟙 (g , g-equiv))) , 𝓰+-central)
+ succ-N+1-is-rigid 𝓧@(X , x₀ , s) auto-X-contr
+  = (((id , refl , ∼-refl) , id-is-equiv (X + 𝟙)) , auto-succX-contr)
   where
-   open succ-data
-   g+ : X + 𝟙{𝓤} → X + 𝟙{𝓤}
-   g+ = ⌜ (Ap+ 𝟙 (g , g-equiv)) ⌝
-   g+-comm : g+ ∘ s+ 𝓤 X x₀ s ∼ s+ 𝓤 X x₀ s ∘ g+
-   g+-comm (inl x) = ap inl (g-comm x) 
-   g+-comm (inr ⋆) = ap inl g-point
-   𝓰+-central : is-central
-                 (succ-N+1 𝓤 (X , x₀ , s) ≅N+1 succ-N+1 𝓤 (X , x₀ , s))
-                 ((g+ , refl , g+-comm) , ⌜⌝-is-equiv (Ap+ 𝟙 (g , g-equiv)))
-   𝓰+-central (𝓯@(f , f-point , f-comm) , f-equiv)
-    = to-subtype-＝ (λ (- , _) → being-equiv-is-prop fe' -)
-       (⌜ →N+1-＝-characterization 𝓤 (succ-N+1 𝓤 𝓧) (succ-N+1 𝓤 𝓧)
-                                   (g+ , refl , g+-comm) 𝓯 ⌝⁻¹
-         (III , sym-is-inverse f-point , V))
+   auto-X-prop : is-prop (𝓧 ≅N+1 𝓧)
+   auto-X-prop = singletons-are-props auto-X-contr
+   auto-succX-contr
+    : is-central (succ-N+1 𝓤 (X , x₀ , s) ≅N+1 succ-N+1 𝓤 (X , x₀ , s))
+                 ((id , refl , (λ x → refl)) , id-is-equiv (X + 𝟙))
+   auto-succX-contr (𝓯@(f , f-point , f-comm) , f-equiv)
+    = (to-subtype-＝ (λ (- , _) → being-equiv-is-prop fe' -)
+        (→N+1-＝-char-backward 𝓤 (succ-N+1 𝓤 𝓧) (succ-N+1 𝓤 𝓧)
+         𝓯 (id , refl , ∼-refl) (f∼id , refl , dfunext fe H))) ⁻¹
     where
-     open succ-inj 𝓤 X x₀ s X x₀ s f f-point f-comm f-equiv
-     g-cent = 𝓰-central
-               ((f' , succ-lc-map-point 𝓤 𝓯 (equivs-are-lc f f-equiv)
-                , succ-lc-map-comm 𝓤 𝓯 (equivs-are-lc f f-equiv))
-                , succ-lc-map-is-equiv)
-     III : g+ ∼ f
-     III (inl x) = inl (g x)    ＝⟨ ap inl (happly IV x) ⟩
-                   inl (f' x)   ＝⟨ f∼f' x ⁻¹ ⟩
-                   f (inl x)    ∎
+     open succ-data 𝓤 X x₀ s
+     f-lc = equivs-are-lc f f-equiv
+     open succ-lc 𝓤 𝓧 𝓧 𝓯 f-lc
+     succ-lc＝id : succ-lc-→N+1 ＝ (id , refl , ∼-refl)
+     succ-lc＝id = ap pr₁ (auto-X-prop (succ-lc-→N+1 , succ-lc-is-equiv f-equiv)
+                          ((id , refl , ∼-refl) , id-is-equiv X))
+     succ-lc∼id : succ-lc-map ∼ id
+     succ-lc∼id
+      = pr₁ (→N+1-＝-char-foreward 𝓤 𝓧 𝓧 succ-lc-→N+1 (id , refl , ∼-refl) succ-lc＝id)
+     succ-lc-point＝succ-lc∼id : succ-lc-point ＝ succ-lc∼id x₀ 
+     succ-lc-point＝succ-lc∼id = pr₁ (pr₂ (→N+1-＝-char-foreward 𝓤 𝓧 𝓧 succ-lc-→N+1
+                                            (id , refl , ∼-refl) succ-lc＝id))
+     suc-lc-comm∙suc-lc∼id＝suc-lc-id
+      : ∼-trans succ-lc-comm (∼-ap-∘ s succ-lc∼id) ＝ succ-lc∼id ∘ s
+     suc-lc-comm∙suc-lc∼id＝suc-lc-id
+      = pr₂ (pr₂ (→N+1-＝-char-foreward 𝓤 𝓧 𝓧 succ-lc-→N+1
+                   (id , refl , ∼-refl) succ-lc＝id))
+     f∼id : f ∼ id
+     f∼id (inl x) = f (inl x)                ＝⟨ succ-lc∼ x ⟩
+                    inl (succ-lc-map x)      ＝⟨ ap inl (succ-lc∼id x) ⟩
+                    inl x                    ∎
+     f∼id (inr ⋆) = f-point
+     H : ∼-trans f-comm (∼-ap-∘ s+ f∼id) ∼ f∼id ∘ s+
+     H (inl x) =
+      f-comm (inl x) ∙ ap s+ (f∼id (inl x))                                    ＝⟨refl⟩
+      f-comm (inl x) ∙ ap s+ (succ-lc∼ x ∙ ap inl (succ-lc∼id x))              ＝⟨ I ⟩
+      f-comm (inl x) ∙ ap s+ (succ-lc∼ x) ∙ ap s+ (ap inl (succ-lc∼id x))      ＝⟨ II ⟩
+      f-comm (inl x) ∙ ap s+ (succ-lc∼ x) ∙ ap (s+ ∘ inl) (succ-lc∼id x)       ＝⟨ III ⟩
+      succ-lc∼ (s x) ∙ ap inl (succ-lc-comm x) ∙ ap (inl ∘ s) (succ-lc∼id x)   ＝⟨ IV ⟩
+      succ-lc∼ (s x) ∙ ap inl (succ-lc-comm x) ∙ ap inl (ap s (succ-lc∼id x))  ＝⟨ V ⟩
+      succ-lc∼ (s x) ∙ (ap inl (succ-lc-comm x) ∙ ap inl (ap s (succ-lc∼id x)))＝⟨ VI ⟩
+      succ-lc∼ (s x) ∙ ap inl (succ-lc-comm x ∙ ap s (succ-lc∼id x))           ＝⟨ VII ⟩
+      succ-lc∼ (s x) ∙ ap inl (succ-lc∼id (s x))                               ＝⟨refl⟩
+      f∼id (inl (s x))                                                         ＝⟨refl⟩
+      f∼id (s+ (inl x))                                                        ∎
+       where
+        I = ap (f-comm (inl x) ∙_) (ap-∙ s+ (succ-lc∼ x) (ap inl (succ-lc∼id x))) ∙
+            (∙assoc (f-comm (inl x)) (ap s+ (succ-lc∼ x))
+                    (ap s+ (ap inl (succ-lc∼id x))) ⁻¹)
+        II = ap (f-comm (inl x) ∙ ap s+ (succ-lc∼ x) ∙_)
+                (ap-ap inl s+ (succ-lc∼id x))
+        III = ap (_∙ ap (inl ∘ s) (succ-lc∼id x)) (succ-lc-comm-lemma x ⁻¹)
+        IV = ap (succ-lc∼ (s x) ∙ ap inl (succ-lc-comm x) ∙_)
+                (ap-ap s inl (succ-lc∼id x) ⁻¹)
+        V = ∙assoc (succ-lc∼ (s x)) (ap inl (succ-lc-comm x))
+                   (ap inl (ap s (succ-lc∼id x)))
+        VI = ap (succ-lc∼ (s x) ∙_)
+                (ap-∙ inl (succ-lc-comm x) (ap s (succ-lc∼id x)) ⁻¹)
+        VII = ap (succ-lc∼ (s x) ∙_)
+                 (ap (ap inl) (happly suc-lc-comm∙suc-lc∼id＝suc-lc-id x))
+     H (inr ⋆)
+      = f-comm (inr ⋆) ∙ ap s+ (f∼id (inr ⋆))                           ＝⟨ I ⟩
+        succ-lc∼ x₀ ∙ succ-lc∼ x₀ ⁻¹ ∙ (f-comm (inr ⋆) ∙ ap s+ f-point) ＝⟨ II ⟩
+        succ-lc∼ x₀ ∙ (succ-lc∼ x₀ ⁻¹ ∙ f-comm (inr ⋆) ∙ ap s+ f-point) ＝⟨ III ⟩
+        succ-lc∼ x₀ ∙ ap inl succ-lc-point                              ＝⟨ IV ⟩
+        succ-lc∼ x₀ ∙ ap inl (succ-lc∼id x₀)                            ＝⟨refl⟩
+        f∼id (inl x₀)                                                   ＝⟨refl⟩
+        f∼id (s+ (inr ⋆))                                               ∎  
       where
-       IV : g ＝ f'
-       IV = ap (pr₁ ∘ pr₁) g-cent
-     III (inr ⋆) = f-point ⁻¹
-     V : ∼-trans g+-comm (∼-ap-∘ (s+ 𝓤 X x₀ s) III)
-       ＝ ∼-trans (III ∘ s+ 𝓤 X x₀ s) f-comm
-     V = dfunext fe VI
-      where
-       open succ-inj 𝓤 X x₀ s X x₀ s f f-point f-comm f-equiv
-       VI : ∼-trans g+-comm (∼-ap-∘ (s+ 𝓤 X x₀ s) III)
-          ∼ ∼-trans (III ∘ s+ 𝓤 X x₀ s) f-comm
-       VI (inl x) = g+-comm (inl x) ∙ ap (s+ 𝓤 X x₀ s) (III (inl x)) ＝⟨ {!!} ⟩
-                    {!!}                                             ＝⟨ {!!} ⟩
-                    {!!}                                             ＝⟨ {!!} ⟩
-                    (III ∘ s+ 𝓤 X x₀ s) (inl x) ∙ f-comm (inl x)     ∎
-       VI (inr ⋆) = {!!}
-       succ-tuple = (succ-inj.f' 𝓤 X x₀ s X x₀ s f f-point f-comm f-equiv ,
-            succ-lc-map-point 𝓤 (f , f-point , f-comm) (equivs-are-lc f f-equiv) ,
-            succ-lc-map-comm 𝓤 (f , f-point , f-comm) (equivs-are-lc f f-equiv))
-       VII : (g , g-point , g-comm) ＝ succ-tuple
-       VII = ap pr₁ g-cent
-       VIII : g-point
-            ＝ pr₁ (⌜ →N+1-＝-characterization 𝓤 𝓧 𝓧 (g , g-point , g-comm)
-                       succ-tuple ⌝ VII) x₀
-            ∙ succ-lc-map-point 𝓤 (f , f-point , f-comm) (equivs-are-lc f f-equiv)
-       VIII = pr₁ (pr₂ (⌜ →N+1-＝-characterization 𝓤 𝓧 𝓧
-                          (g , g-point , g-comm) succ-tuple ⌝ VII))
-       IX : ∼-trans g-comm
-              (∼-ap-∘ (λ v → _)
-               (pr₁
-                (⌜ →N+1-＝-characterization 𝓤 𝓧 𝓧 (g , g-point , g-comm) succ-tuple ⌝
-                 {!!})))
-              ＝
-              ∼-trans
-              (pr₁
-               (⌜ →N+1-＝-characterization 𝓤 𝓧 𝓧 (g , g-point , g-comm) succ-tuple ⌝ _)
-               ∘ (λ z → s z))
-              (pr₂ (pr₂ succ-tuple))
-       IX = pr₂ (pr₂ (⌜ →N+1-＝-characterization 𝓤 𝓧 𝓧
-                          (g , g-point , g-comm) succ-tuple ⌝ VII))
-
+       I = refl-left-neutral ⁻¹ ∙
+           ap (_∙ (f-comm (inr ⋆) ∙ ap s+ f-point)) (right-inverse (succ-lc∼ x₀))
+       II = ∙assoc (succ-lc∼ x₀) (succ-lc∼ x₀ ⁻¹) (f-comm (inr ⋆) ∙ ap s+ f-point) ∙
+            ap (succ-lc∼ x₀ ∙_)
+               (∙assoc (succ-lc∼ x₀ ⁻¹) (f-comm (inr ⋆)) (ap s+ f-point) ⁻¹)
+       III = ap (succ-lc∼ x₀ ∙_)
+                (inl-lc-is-section (succ-lc∼ x₀ ⁻¹ ∙ f-comm (inr ⋆) ∙ ap s+ f-point)⁻¹)
+       IV = ap (λ - → succ-lc∼ x₀ ∙ ap inl -) succ-lc-point＝succ-lc∼id
+        
  rigid-succ-N+1 : Rigid-N+1-Algebra 𝓤 → Rigid-N+1-Algebra 𝓤
  rigid-succ-N+1 (𝓧 , 𝓧-rigid) = (succ-N+1 𝓤 𝓧 , succ-N+1-is-rigid 𝓧 𝓧-rigid)
 
+ Rigid-N+1-Algebra-is-set : is-set (Rigid-N+1-Algebra 𝓤)
+ Rigid-N+1-Algebra-is-set {(𝓧 , 𝓧-rigid)} {(𝓨 , 𝓨-rigid)} p q
+  = ap-right-inverse' q II ∙ refl-left-neutral
+  where
+   e = Rigid-N+1-Algebra-＝-characterization (𝓧 , 𝓧-rigid) (𝓧 , 𝓧-rigid)
+   I : ⌜ e ⌝ (p ∙ q ⁻¹) ＝ ⌜ e ⌝ refl
+   I = singletons-are-props 𝓧-rigid (⌜ e ⌝ (p ∙ q ⁻¹)) (⌜ e ⌝ refl)
+   II : p ∙ q ⁻¹ ＝ refl
+   II = p ∙ q ⁻¹                         ＝⟨ III ⟩
+        ⌜ e ⌝⁻¹ (⌜ e ⌝ (p ∙ q ⁻¹))       ＝⟨ IV ⟩
+        ⌜ e ⌝⁻¹ (⌜ e ⌝ refl)             ＝⟨ V ⟩
+        refl                             ∎
+    where
+     III = inverses-are-retractions' e (p ∙ q ⁻¹) ⁻¹
+     IV = ap ⌜ e ⌝⁻¹ I
+     V = inverses-are-retractions' e refl
+
+ rigid-point-is-not-succ : (𝓧 : Rigid-N+1-Algebra 𝓤)
+                         → ¬ (rigid-succ-N+1 𝓧 ＝ rigid-point-N+1)
+ rigid-point-is-not-succ (𝓧 , 𝓧-rigid) p = point-is-not-succ-N+1 𝓤 𝓧 e
+  where
+   e : succ-N+1 𝓤 𝓧 ＝ point-N+1 𝓤
+   e = ⌜ ≃-comp
+          (Rigid-N+1-Algebra-＝-characterization
+            (rigid-succ-N+1 (𝓧 , 𝓧-rigid)) rigid-point-N+1)
+          (≃-sym (N+1-Algebra-＝-characterization 𝓤 (succ-N+1 𝓤 𝓧) (point-N+1 𝓤))) ⌝ p
+
 \end{code}
 
-Finally, we show that injectivity and non-surjectivity with respect to ≅N+1
-can be upgraded, via univalence, to identifications.
+Finally, we show that injectivity with respect to ≅N+1 can be upgraded, via univalence,
+to identification.
 
 \begin{code}
 
-
+ rigid-succ-injective : (𝓧 𝓨 : Rigid-N+1-Algebra 𝓤)
+                      → rigid-succ-N+1 𝓧 ＝ rigid-succ-N+1 𝓨
+                      → 𝓧 ＝ 𝓨
+ rigid-succ-injective (𝓧 , 𝓧-rigid) (𝓨 , 𝓨-rigid) p
+  = ⌜ Rigid-N+1-Algebra-＝-characterization (𝓧 , 𝓧-rigid) (𝓨 , 𝓨-rigid) ⌝⁻¹ e
+  where
+   e : 𝓧 ≅N+1 𝓨
+   e = succ-injective-N+1 𝓤 𝓧 𝓨
+        (⌜ Rigid-N+1-Algebra-＝-characterization (rigid-succ-N+1 (𝓧 , 𝓧-rigid))
+                                                 (rigid-succ-N+1 (𝓨 , 𝓨-rigid)) ⌝ p)
 
 \end{code}
 
@@ -499,7 +578,14 @@ Thus, Rigid-N+1-Algebra is an example of a dedekind infinite set.
 
 \begin{code}
 
-
+ Rigid-N+1-Algebra-is-dedekind-infinite
+  : is-dedekind-infinite-set (Rigid-N+1-Algebra 𝓤)
+ Rigid-N+1-Algebra-is-dedekind-infinite 
+  = record{is-set-Inf = Rigid-N+1-Algebra-is-set;
+           el-Inf = rigid-point-N+1;
+           map-Inf = rigid-succ-N+1;
+           map-inj = rigid-succ-injective;
+           el-not-img = rigid-point-is-not-succ}
 
 \end{code}
 
