@@ -74,7 +74,15 @@ We will now give some examples of large* dedekind infinite sets.
 
 Example 1:
 
-Rigid N+1-algebras.
+Rigid "encodings" of Nat.
+
+
+
+----------------------------------------------------------------------------
+
+Example 2:
+
+Rigid N+1-algebras:
 
 Recall, an N+1-algebra consists of a type X together with a point x₀ : X and a
 map s : X → X (this data can also be assembled as a map X + 1 → X). Then a
@@ -294,7 +302,7 @@ is injective by not surjective with respect to ≅N+1.
 \end{code}
 
 To show that succ is injective we need some boiler plate that allows us to create
-a new map X → Y, from an left-cancellable map X + 1 → Y + 1.
+a new map X → Y, from a left-cancellable map X + 1 → Y + 1.
 
 \begin{code}
 
@@ -352,8 +360,7 @@ a new map X → Y, from an left-cancellable map X + 1 → Y + 1.
              (right-inverse (succ-lc∼ (s x)) ⁻¹) ∙ refl-left-neutral
 
   succ-lc-→N+1 : 𝓧 →N+1 𝓨
-  succ-lc-→N+1
-   = (succ-lc-map , succ-lc-point , succ-lc-comm)
+  succ-lc-→N+1 = (succ-lc-map , succ-lc-point , succ-lc-comm)
 
   succ-lc-is-equiv : is-equiv f → is-equiv succ-lc-map
   succ-lc-is-equiv f-equiv
@@ -588,9 +595,3 @@ Thus, Rigid-N+1-Algebra is an example of a dedekind infinite set.
            el-not-img = rigid-point-is-not-succ}
 
 \end{code}
-
-----------------------------------------------------------------------------
-
-Example 2:
-
-Rigid "encodings" of Nat.
