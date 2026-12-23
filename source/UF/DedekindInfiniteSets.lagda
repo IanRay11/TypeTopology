@@ -93,8 +93,8 @@ module _ (𝓤 : Universe) where
             → (underlying-set X → underlying-set X)
             → underlying-set X
 
- Church-Nat-is-Set : is-set Church-Nat
- Church-Nat-is-Set = Π-is-set fe (λ (_ , X-set) → Π₂-is-set fe (λ _ _ → X-set))
+ Church-Nat-is-set : is-set Church-Nat
+ Church-Nat-is-set = Π-is-set fe (λ (_ , X-set) → Π₂-is-set fe (λ _ _ → X-set))
 
  _×-set_ : (X Y : hSet 𝓤) → hSet 𝓤
  (X , X-set) ×-set (Y , Y-set) = ((X × Y) , ×-is-set X-set Y-set)
@@ -108,21 +108,18 @@ module _ (𝓤 : Universe) where
  Church-suc : Church-Nat → Church-Nat
  Church-suc n X xz xs = xs (n X xz xs)
 
- _ : Church-pred (Church-suc Church-zero) ＝ Church-zero
- _ = refl
-
  Church-pred-cancels : Church-Nat → (𝓤 ⁺) ̇
  Church-pred-cancels n = Church-pred (Church-suc n) ＝ n
 
  Church-pred-cancels-is-prop : (n : Church-Nat) → is-prop (Church-pred-cancels n)
- Church-pred-cancels-is-prop n = Church-Nat-is-Set
+ Church-pred-cancels-is-prop n = Church-Nat-is-set
 
  PredNat : (𝓤 ⁺) ̇
  PredNat = Σ n ꞉ Church-Nat , Church-pred-cancels n
 
  PredNat-is-set : is-set PredNat
  PredNat-is-set
-  = Σ-is-set Church-Nat-is-Set (λ - → props-are-sets (Church-pred-cancels-is-prop -))
+  = Σ-is-set Church-Nat-is-set (λ - → props-are-sets (Church-pred-cancels-is-prop -))
 
  pred-cancels-zero : Church-pred-cancels Church-zero
  pred-cancels-zero = refl
@@ -484,30 +481,25 @@ also be useful in showing the rigidity (to be defined) is closed under the succe
    where
     module succ-inj where
     I : (y : Y) → fiber succ-lc-map y ≃ fiber f (inl y)
-    I y = (Σ x ꞉ X , succ-lc-map x ＝ y)                     ≃⟨ III ⟩
-          (Σ x ꞉ X , inl (succ-lc-map x) ＝ inl y)   ≃⟨ IV ⟩
-          (Σ x ꞉ X , f (inl x) ＝ inl y)                     ≃⟨ V ⟩
-          (Σ x ꞉ X + 𝟙 , f x ＝ inl y)                       ■
+    I y = (Σ x ꞉ X , succ-lc-map x ＝ y)                                   ≃⟨ III ⟩
+          (Σ x ꞉ X , inl (succ-lc-map x) ＝ inl y)                         ≃⟨ IV ⟩
+          (Σ x ꞉ X , f (inl x) ＝ inl y)                                   ≃⟨ V ⟩
+          (Σ x ꞉ X , f (inl x) ＝ inl y) + (Σ ⋆ ꞉ 𝟙 , f (inr ⋆) ＝ inl y)  ≃⟨ VI ⟩
+          (Σ x ꞉ X + 𝟙 , f x ＝ inl y)                                     ■
      where
       II = inl-is-embedding Y 𝟙 
       III = Σ-cong
              (λ - → (ap inl , embedding-gives-embedding' inl II (succ-lc-map -) y))
       IV = Σ-cong (λ - → ＝-cong-l (inl (succ-lc-map -)) (inl y) (succ-lc∼ - ⁻¹))
-      m : (Σ x ꞉ X , f (inl x) ＝ inl y) → (Σ x ꞉ X + 𝟙 , f x ＝ inl y)
-      m (x , p) = (inl x , p)
-      m' : (Σ x ꞉ X + 𝟙 , f x ＝ inl y) → (Σ x ꞉ X , f (inl x) ＝ inl y)
-      m' (inl x , p) = (x , p)
-      m' (inr ⋆ , p) = 𝟘-elim (+disjoint (p ⁻¹ ∙ f-point))
-      mm'∼id : m ∘ m' ∼ id
-      mm'∼id (inl x , p) = refl
-      mm'∼id (inr ⋆ , p) = 𝟘-elim (+disjoint (p ⁻¹ ∙ f-point))
-      V = (m , qinvs-are-equivs m (m' , ∼-refl , mm'∼id)) 
+      V = ≃-comp 𝟘-rneutral (+-cong (≃-refl (Σ x ꞉ X , f (inl x) ＝ inl y))
+                            (≃-sym (lr-implication negations-are-equiv-to-𝟘
+                                     (λ (_ , p) → +disjoint (p ⁻¹ ∙ f-point)))))
+      VI = Σ+-split X 𝟙 (λ - → f - ＝ inl y)
 
  succ-injective-N+1 : (𝓧 𝓨 : N+1-Algebra 𝓤)
                     → succ-N+1 𝓧 ≅N+1 succ-N+1 𝓨
                     → 𝓧 ≅N+1 𝓨
- succ-injective-N+1
-  𝓧@(X , x₀ , s) 𝓨@(Y , y₀ , s') (𝓯@(f , f-point , f-comm) , f-equiv)
+ succ-injective-N+1 𝓧 𝓨 (𝓯@(f , _ , _) , f-equiv)
   = (succ-lc-→N+1 , succ-lc-is-equiv f-equiv)
   where
    open succ-lc 𝓧 𝓨 𝓯 (equivs-are-lc f f-equiv)
@@ -552,8 +544,7 @@ module _ {𝓤 : Universe} where
    I : is-central (point-N+1 𝓤 ≅N+1 point-N+1 𝓤) point-N+1-automorphism
    I ((f , f-point , f-comm) , f-equiv)
     = to-subtype-＝ (λ (- , _) → being-equiv-is-prop fe' -)
-       (⌜ (→N+1-＝-characterization 𝓤 (point-N+1 𝓤) (point-N+1 𝓤) point-N+1-map
-            ((f , f-point , f-comm))) ⌝⁻¹
+       (⌜ (→N+1-＝-characterization _ _ _ _ ((f , f-point , f-comm))) ⌝⁻¹
        ((λ _ → 𝟙-is-prop ⋆ ⋆)
          , 𝟙-is-set (𝟙-is-prop ⋆ ⋆) (𝟙-is-prop ⋆ ⋆ ∙ f-point)
          , dfunext fe (λ - → 𝟙-is-set (𝟙-is-prop ⋆ ⋆) (𝟙-is-prop ⋆ ⋆ ∙ f-comm -))))
@@ -569,13 +560,11 @@ module _ {𝓤 : Universe} where
   where
    auto-X-prop : is-prop (𝓧 ≅N+1 𝓧)
    auto-X-prop = singletons-are-props auto-X-contr
-   auto-succX-contr
-    : is-central (succ-N+1 𝓤 (X , x₀ , s) ≅N+1 succ-N+1 𝓤 (X , x₀ , s))
-                 ((id , refl , (λ x → refl)) , id-is-equiv (X + 𝟙))
+   auto-succX-contr : is-central (succ-N+1 𝓤 (X , x₀ , s) ≅N+1 succ-N+1 𝓤 (X , x₀ , s))
+                                 (_ , id-is-equiv (X + 𝟙))
    auto-succX-contr (𝓯@(f , f-point , f-comm) , f-equiv)
     = (to-subtype-＝ (λ (- , _) → being-equiv-is-prop fe' -)
-        (→N+1-＝-char-backward 𝓤 (succ-N+1 𝓤 𝓧) (succ-N+1 𝓤 𝓧)
-         𝓯 (id , refl , ∼-refl) (f∼id , refl , dfunext fe H))) ⁻¹
+        (→N+1-＝-char-backward 𝓤 _ _ 𝓯 _ (f∼id , refl , dfunext fe H))) ⁻¹
     where
      open succ-data 𝓤 X x₀ s
      f-lc = equivs-are-lc f f-equiv
@@ -584,20 +573,16 @@ module _ {𝓤 : Universe} where
      succ-lc＝id = ap pr₁ (auto-X-prop (succ-lc-→N+1 , succ-lc-is-equiv f-equiv)
                           ((id , refl , ∼-refl) , id-is-equiv X))
      succ-lc∼id : succ-lc-map ∼ id
-     succ-lc∼id
-      = pr₁ (→N+1-＝-char-foreward 𝓤 𝓧 𝓧 succ-lc-→N+1 (id , refl , ∼-refl) succ-lc＝id)
+     succ-lc∼id = pr₁ (→N+1-＝-char-foreward 𝓤 𝓧 𝓧 succ-lc-→N+1 _ succ-lc＝id)
      succ-lc-point＝succ-lc∼id : succ-lc-point ＝ succ-lc∼id x₀ 
-     succ-lc-point＝succ-lc∼id = pr₁ (pr₂ (→N+1-＝-char-foreward 𝓤 𝓧 𝓧 succ-lc-→N+1
-                                            (id , refl , ∼-refl) succ-lc＝id))
+     succ-lc-point＝succ-lc∼id
+      = pr₁ (pr₂ (→N+1-＝-char-foreward 𝓤 𝓧 𝓧 succ-lc-→N+1 _ succ-lc＝id))
      suc-lc-comm∙suc-lc∼id＝suc-lc-id
       : ∼-trans succ-lc-comm (∼-ap-∘ s succ-lc∼id) ＝ succ-lc∼id ∘ s
      suc-lc-comm∙suc-lc∼id＝suc-lc-id
-      = pr₂ (pr₂ (→N+1-＝-char-foreward 𝓤 𝓧 𝓧 succ-lc-→N+1
-                   (id , refl , ∼-refl) succ-lc＝id))
+      = pr₂ (pr₂ (→N+1-＝-char-foreward 𝓤 𝓧 𝓧 succ-lc-→N+1 _ succ-lc＝id))
      f∼id : f ∼ id
-     f∼id (inl x) = f (inl x)                ＝⟨ succ-lc∼ x ⟩
-                    inl (succ-lc-map x)      ＝⟨ ap inl (succ-lc∼id x) ⟩
-                    inl x                    ∎
+     f∼id (inl x) = succ-lc∼ x ∙ ap inl (succ-lc∼id x)
      f∼id (inr ⋆) = f-point
      H : ∼-trans f-comm (∼-ap-∘ s+ f∼id) ∼ f∼id ∘ s+
      H (inl x) =
@@ -610,7 +595,6 @@ module _ {𝓤 : Universe} where
       succ-lc∼ (s x) ∙ (ap inl (succ-lc-comm x) ∙ ap inl (ap s (succ-lc∼id x)))＝⟨ VI ⟩
       succ-lc∼ (s x) ∙ ap inl (succ-lc-comm x ∙ ap s (succ-lc∼id x))           ＝⟨ VII ⟩
       succ-lc∼ (s x) ∙ ap inl (succ-lc∼id (s x))                               ＝⟨refl⟩
-      f∼id (inl (s x))                                                         ＝⟨refl⟩
       f∼id (s+ (inl x))                                                        ∎
        where
         I = ap (f-comm (inl x) ∙_) (ap-∙ s+ (succ-lc∼ x) (ap inl (succ-lc∼id x))) ∙
@@ -674,23 +658,7 @@ a set.
 
 \end{code}
 
-We show that the operations on rigid N+1-Algebras maintain their disjointness.
-
-\begin{code}
-
- rigid-point-is-not-succ : (𝓧 : Rigid-N+1-Algebra 𝓤)
-                         → ¬ (rigid-succ-N+1 𝓧 ＝ rigid-point-N+1)
- rigid-point-is-not-succ (𝓧 , 𝓧-rigid) p = point-is-not-succ-N+1 𝓤 𝓧 e
-  where
-   e : succ-N+1 𝓤 𝓧 ＝ point-N+1 𝓤
-   e = ⌜ ≃-comp
-          (Rigid-N+1-Algebra-＝-characterization
-            (rigid-succ-N+1 (𝓧 , 𝓧-rigid)) rigid-point-N+1)
-          (≃-sym (N+1-Algebra-＝-characterization 𝓤 (succ-N+1 𝓤 𝓧) (point-N+1 𝓤))) ⌝ p
-
-\end{code}
-
-Finally, we show that injectivity with respect to ≅N+1 can be upgraded, via the
+We show that injectivity with respect to ≅N+1 can be upgraded, via the
 univalent characterization, to an identification.
 
 \begin{code}
@@ -702,9 +670,21 @@ univalent characterization, to an identification.
   = ⌜ Rigid-N+1-Algebra-＝-characterization (𝓧 , 𝓧-rigid) (𝓨 , 𝓨-rigid) ⌝⁻¹ e
   where
    e : 𝓧 ≅N+1 𝓨
-   e = succ-injective-N+1 𝓤 𝓧 𝓨
-        (⌜ Rigid-N+1-Algebra-＝-characterization (rigid-succ-N+1 (𝓧 , 𝓧-rigid))
-                                                 (rigid-succ-N+1 (𝓨 , 𝓨-rigid)) ⌝ p)
+   e = succ-injective-N+1 𝓤 𝓧 𝓨 (⌜ Rigid-N+1-Algebra-＝-characterization _ _ ⌝ p)
+
+\end{code}
+
+Finally, we show that the operations on rigid N+1-Algebras maintain their disjointness.
+
+\begin{code}
+
+ rigid-point-is-not-succ : (𝓧 : Rigid-N+1-Algebra 𝓤)
+                         → ¬ (rigid-succ-N+1 𝓧 ＝ rigid-point-N+1)
+ rigid-point-is-not-succ (𝓧 , 𝓧-rigid) p = point-is-not-succ-N+1 𝓤 𝓧 (⌜ I ⌝ p)
+  where
+   I : (rigid-succ-N+1 (𝓧 , 𝓧-rigid) ＝ rigid-point-N+1) ≃ (succ-N+1 𝓤 𝓧 ＝ point-N+1 𝓤)
+   I = ≃-comp (Rigid-N+1-Algebra-＝-characterization _ _)
+                (≃-sym (N+1-Algebra-＝-characterization _ _ _))
 
 \end{code}
 
