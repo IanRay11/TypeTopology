@@ -196,8 +196,8 @@ type of rigid N+1-algebras is a dedekind infinite set.
 Note: This is the final version of our initial idea, which was to construct a
 dedekind infinite type out of a structure pair with contractible structured
 automorphisms. We then realized we could remove the univalence requirement using
-Church numerals (see Example 1) and the result is a much simpler construction
-of a dedekind infinite set. We will maintain the code that follows if only for
+Church numerals (see Example 1). This results in a much simpler construction
+of a dedekind infinite set. We maintain the following code if only for the
 historical context.
 
 \begin{code}
@@ -592,11 +592,10 @@ module _ {𝓤 : Universe} where
      succ-lc∼N+1id = →N+1-＝-char-foreward _ _ succ-lc-→N+1 _ succ-lc＝id
      succ-lc∼id : succ-lc-map ∼ id
      succ-lc∼id = ∼N+1-to-∼ _ _ succ-lc-→N+1 _ succ-lc∼N+1id
-     succ-lc-point＝succ-lc∼id : succ-lc-point ＝ succ-lc∼id x₀ 
-     succ-lc-point＝succ-lc∼id = ∼N+1-to-point _ _ succ-lc-→N+1 _ succ-lc∼N+1id
-     suc-lc-comm∙suc-lc∼id＝suc-lc-id
-      : ∼-trans succ-lc-comm (∼-ap-∘ s succ-lc∼id) ＝ succ-lc∼id ∘ s
-     suc-lc-comm∙suc-lc∼id＝suc-lc-id = ∼N+1-to-comm _ _ succ-lc-→N+1 _ succ-lc∼N+1id
+     succ-lc-point＝id : succ-lc-point ＝ succ-lc∼id x₀ 
+     succ-lc-point＝id = ∼N+1-to-point _ _ succ-lc-→N+1 _ succ-lc∼N+1id
+     suc-lc-comm＝id : ∼-trans succ-lc-comm (∼-ap-∘ s succ-lc∼id) ＝ succ-lc∼id ∘ s
+     suc-lc-comm＝id = ∼N+1-to-comm _ _ succ-lc-→N+1 _ succ-lc∼N+1id
      f∼id : f ∼ id
      f∼id (inl x) = succ-lc∼ x ∙ ap inl (succ-lc∼id x)
      f∼id (inr ⋆) = f-point
@@ -614,19 +613,13 @@ module _ {𝓤 : Universe} where
       f∼id (s+ (inl x))                                                        ∎
        where
         I = ap (f-comm (inl x) ∙_) (ap-∙ s+ (succ-lc∼ x) (ap inl (succ-lc∼id x))) ∙
-            (∙assoc (f-comm (inl x)) (ap s+ (succ-lc∼ x))
-                    (ap s+ (ap inl (succ-lc∼id x))) ⁻¹)
-        II = ap (f-comm (inl x) ∙ ap s+ (succ-lc∼ x) ∙_)
-                (ap-ap inl s+ (succ-lc∼id x))
+            (∙assoc (f-comm _) (ap s+ (succ-lc∼ x)) (ap s+ (ap inl (succ-lc∼id x))) ⁻¹)
+        II = ap (f-comm (inl x) ∙ ap s+ (succ-lc∼ x) ∙_) (ap-ap inl s+ (succ-lc∼id x))
         III = ap (_∙ ap (inl ∘ s) (succ-lc∼id x)) (succ-lc-comm-lemma x ⁻¹)
-        IV = ap (succ-lc∼ (s x) ∙ ap inl (succ-lc-comm x) ∙_)
-                (ap-ap s inl (succ-lc∼id x) ⁻¹)
-        V = ∙assoc (succ-lc∼ (s x)) (ap inl (succ-lc-comm x))
-                   (ap inl (ap s (succ-lc∼id x)))
-        VI = ap (succ-lc∼ (s x) ∙_)
-                (ap-∙ inl (succ-lc-comm x) (ap s (succ-lc∼id x)) ⁻¹)
-        VII = ap (succ-lc∼ (s x) ∙_)
-                 (ap (ap inl) (happly suc-lc-comm∙suc-lc∼id＝suc-lc-id x))
+        IV = ap (succ-lc∼ _ ∙ ap inl (succ-lc-comm x) ∙_) (ap-ap s inl (succ-lc∼id x)⁻¹)
+        V = ∙assoc (succ-lc∼ _) (ap inl (succ-lc-comm x)) (ap inl (ap s (succ-lc∼id x)))
+        VI = ap (succ-lc∼ (s x) ∙_) (ap-∙ inl (succ-lc-comm x) (ap s (succ-lc∼id x))⁻¹)
+        VII = ap (succ-lc∼ (s x) ∙_) (ap (ap inl) (happly suc-lc-comm＝id x))
      H (inr ⋆)
       = f-comm (inr ⋆) ∙ ap s+ (f∼id (inr ⋆))                           ＝⟨ I ⟩
         succ-lc∼ x₀ ∙ succ-lc∼ x₀ ⁻¹ ∙ (f-comm (inr ⋆) ∙ ap s+ f-point) ＝⟨ II ⟩
@@ -639,11 +632,10 @@ module _ {𝓤 : Universe} where
        I = refl-left-neutral ⁻¹ ∙
            ap (_∙ (f-comm (inr ⋆) ∙ ap s+ f-point)) (right-inverse (succ-lc∼ x₀))
        II = ∙assoc (succ-lc∼ x₀) (succ-lc∼ x₀ ⁻¹) (f-comm (inr ⋆) ∙ ap s+ f-point) ∙
-            ap (succ-lc∼ x₀ ∙_)
-               (∙assoc (succ-lc∼ x₀ ⁻¹) (f-comm (inr ⋆)) (ap s+ f-point) ⁻¹)
+            ap (succ-lc∼ x₀ ∙_) (∙assoc (succ-lc∼ x₀ ⁻¹) (f-comm _) (ap s+ f-point) ⁻¹)
        III = ap (succ-lc∼ x₀ ∙_)
-                (inl-lc-is-section (succ-lc∼ x₀ ⁻¹ ∙ f-comm (inr ⋆) ∙ ap s+ f-point)⁻¹)
-       IV = ap (λ - → succ-lc∼ x₀ ∙ ap inl -) succ-lc-point＝succ-lc∼id
+                (inl-lc-is-section (succ-lc∼ x₀ ⁻¹ ∙ f-comm _ ∙ ap s+ f-point)⁻¹)
+       IV = ap (λ - → succ-lc∼ x₀ ∙ ap inl -) succ-lc-point＝id
         
  rigid-succ-N+1 : Rigid-N+1-Algebra 𝓤 → Rigid-N+1-Algebra 𝓤
  rigid-succ-N+1 (𝓧 , 𝓧-rigid) = (succ-N+1 𝓤 𝓧 , succ-N+1-is-rigid 𝓧 𝓧-rigid)
