@@ -291,13 +291,13 @@ We now give the characterization of the identity type of N+1-algebras.
 
 \begin{code}
 
- N+1-Algebra-＝-characterization : (𝓧 : N+1-Algebra 𝓤) (𝓨 : N+1-Algebra 𝓤)
-                                 → (𝓧 ＝ 𝓨) ≃ (𝓧 ≅N+1 𝓨)
- N+1-Algebra-＝-characterization 𝓧@(X , x₀ , s) 𝓨@(Y , y₀ , s')
-  = ≃-comp I (≃-sym (≅N+1≃≅'N+1 𝓧 𝓨))
+module N+1-＝-char (𝓤 : Universe) (𝓧@(X , x₀ , s) 𝓨@(Y , y₀ , s') : N+1-Algebra 𝓤) where
+
+ N+1-Algebra-＝-characterization : (𝓧 ＝ 𝓨) ≃ (𝓧 ≅N+1 𝓨)
+ N+1-Algebra-＝-characterization = ≃-comp I (≃-sym (≅N+1≃≅'N+1 𝓧 𝓨))
   where
    I : (𝓧 ＝ 𝓨) ≃ (𝓧 ≅'N+1 𝓨)
-   I = id-equiv-edge (N+1-unbiased-lens-total , N+1-unbiased-lens-total-univalent)
+   I = id-equiv-edge (N+1-unbiased-lens-total 𝓤 , N+1-unbiased-lens-total-univalent 𝓤)
         𝓧 𝓨
 
 \end{code}
@@ -307,10 +307,8 @@ of N+1-Algebras.
 
 \begin{code}
 
- →N+1-unbiased-lens
-  : (𝓧@(X , x₀ , s) : N+1-Algebra 𝓤) (𝓨@(Y , y₀ , s') : N+1-Algebra 𝓤)
-  → Unbiased-Lens 𝓤 𝓤 (X ➙ Δ Y)
- →N+1-unbiased-lens 𝓧@(X , x₀ , s) 𝓨@(Y , y₀ , s')
+ →N+1-unbiased-lens : Unbiased-Lens 𝓤 𝓤 (X ➙ Δ Y)
+ →N+1-unbiased-lens 
   = (I , record{lext = λ {f g : X → Y} (H : f ∼ g)
                          ((f-point , f-comm) : (f x₀ ＝ y₀) × f ∘ s ∼ s' ∘ f)
                        → (f-point , (λ (x : X) → f-comm x ∙ ap s' (H x)));
@@ -330,36 +328,52 @@ of N+1-Algebras.
    I {f} {g} H = Δ (f x₀ ＝ y₀) ⊗ Δ (f ∘ s ∼ s' ∘ g)
 
  →N+1-unbiased-lens-is-univalent
-  : (𝓧@(X , x₀ , s) : N+1-Algebra 𝓤) (𝓨@(Y , y₀ , s') : N+1-Algebra 𝓤)
-  → unbiased-lens-is-univalent (X ➙ Δ Y) (→N+1-unbiased-lens 𝓧 𝓨)
- →N+1-unbiased-lens-is-univalent 𝓧@(X , x₀ , s) 𝓨@(Y , y₀ , s') {f} {g} H
+  : unbiased-lens-is-univalent (X ➙ Δ Y) →N+1-unbiased-lens
+ →N+1-unbiased-lens-is-univalent {f} {g} H
   = univalence-closed-under-× (Δ (f x₀ ＝ y₀)) (Δ (f ∘ s ∼ s' ∘ g))
      (discrete-refl-graph-is-univalent (f x₀ ＝ y₀))
      (discrete-refl-graph-is-univalent (f ∘ s ∼ s' ∘ g))
 
  →N+1-unbiased-lens-total-univalent
-  : (𝓧@(X , x₀ , s) : N+1-Algebra 𝓤) (𝓨@(Y , y₀ , s') : N+1-Algebra 𝓤)
-  → is-univalent-refl-graph
-     (total-refl-graph (X ➙ Δ Y) (disp± (X ➙ Δ Y) (→N+1-unbiased-lens 𝓧 𝓨)))
- →N+1-unbiased-lens-total-univalent 𝓧@(X , x₀ , s) 𝓨@(Y , y₀ , s')
+  : is-univalent-refl-graph
+     (total-refl-graph (X ➙ Δ Y) (disp± (X ➙ Δ Y) →N+1-unbiased-lens))
+ →N+1-unbiased-lens-total-univalent 
   = univalence-closed-under-total (X ➙ Δ Y)
-     (disp± (X ➙ Δ Y) (→N+1-unbiased-lens 𝓧 𝓨))
+     (disp± (X ➙ Δ Y) →N+1-unbiased-lens)
      (univalence-closed-under-cotensor fe X (Δ Y)
       (discrete-refl-graph-is-univalent Y))
-     (disp-unbiased-lens-univalent (X ➙ Δ Y) (→N+1-unbiased-lens 𝓧 𝓨)
-      (λ - → →N+1-unbiased-lens-is-univalent 𝓧 𝓨 ∼-refl))
+     (disp-unbiased-lens-univalent (X ➙ Δ Y) →N+1-unbiased-lens
+      (λ - → →N+1-unbiased-lens-is-univalent ∼-refl))
+
+ _∼N+1_ : (𝓯 𝓰 : 𝓧 →N+1 𝓨) → 𝓤 ̇
+ _∼N+1_ (f , f-point , f-comm) (g , g-point , g-comm)
+  = Σ H ꞉ (f ∼ g) , (f-point ＝ H x₀ ∙ g-point)
+                  × (∼-trans f-comm (∼-ap-∘ s' H) ＝ ∼-trans (H ∘ s) g-comm)
+
+ ∼N+1-to-∼ : (𝓯@(f , f-point , f-comm) 𝓰@(g , g-point , g-comm) : 𝓧 →N+1 𝓨)
+           → 𝓯 ∼N+1 𝓰
+           → f ∼ g
+ ∼N+1-to-∼ 𝓯 𝓰 = pr₁
+
+ ∼N+1-to-point : (𝓯@(f , f-point , f-comm) 𝓰@(g , g-point , g-comm) : 𝓧 →N+1 𝓨)
+               → (𝓗 : 𝓯 ∼N+1 𝓰)
+               → f-point ＝ (∼N+1-to-∼ 𝓯 𝓰 𝓗) x₀ ∙ g-point
+ ∼N+1-to-point 𝓯 𝓰 = pr₁ ⊚ pr₂
+
+ ∼N+1-to-comm
+  : (𝓯@(f , f-point , f-comm) 𝓰@(g , g-point , g-comm) : 𝓧 →N+1 𝓨)
+  → (𝓗 : 𝓯 ∼N+1 𝓰)
+  → ∼-trans f-comm (∼-ap-∘ s' (∼N+1-to-∼ 𝓯 𝓰 𝓗))
+  ＝ ∼-trans (∼N+1-to-∼ 𝓯 𝓰 𝓗 ∘ s) g-comm
+ ∼N+1-to-comm 𝓯 𝓰 = pr₂ ⊚ pr₂   
 
  →N+1-＝-characterization
-  : (𝓧@(X , x₀ , s) : N+1-Algebra 𝓤) (𝓨@(Y , y₀ , s') : N+1-Algebra 𝓤)
-  → (𝓯@(f , f-point , f-comm) 𝓰@(g , g-point , g-comm) : 𝓧 →N+1 𝓨)
-  → (𝓯 ＝ 𝓰)
-  ≃ (Σ H ꞉ (f ∼ g) , (f-point ＝ H x₀ ∙ g-point)
-                   × (∼-trans f-comm (∼-ap-∘ s' H) ＝ ∼-trans (H ∘ s) g-comm))
- →N+1-＝-characterization 𝓧@(X , x₀ , s) 𝓨@(Y , y₀ , s')
-  𝓯@(f , f-point , f-comm) 𝓰@(g , g-point , g-comm)
+  : (𝓯@(f , f-point , f-comm) 𝓰@(g , g-point , g-comm) : 𝓧 →N+1 𝓨)
+  → (𝓯 ＝ 𝓰) ≃ (𝓯 ∼N+1 𝓰)
+ →N+1-＝-characterization 𝓯@(f , f-point , f-comm) 𝓰@(g , g-point , g-comm)
    = id-equiv-edge
-      (total-refl-graph (X ➙ Δ Y) (disp± (X ➙ Δ Y) (→N+1-unbiased-lens 𝓧 𝓨)) ,
-        →N+1-unbiased-lens-total-univalent 𝓧 𝓨) 𝓯 𝓰
+      (total-refl-graph (X ➙ Δ Y) (disp± (X ➙ Δ Y) →N+1-unbiased-lens) ,
+        →N+1-unbiased-lens-total-univalent) 𝓯 𝓰
 
 \end{code}
 
@@ -369,20 +383,16 @@ going foreward and backward along the equivalence.
 \begin{code}
 
  →N+1-＝-char-foreward
-  : (𝓧@(X , x₀ , s) : N+1-Algebra 𝓤) (𝓨@(Y , y₀ , s') : N+1-Algebra 𝓤)
-  → (𝓯@(f , f-point , f-comm) 𝓰@(g , g-point , g-comm) : 𝓧 →N+1 𝓨)
+  : (𝓯@(f , f-point , f-comm) 𝓰@(g , g-point , g-comm) : 𝓧 →N+1 𝓨)
   → (𝓯 ＝ 𝓰)
-  → (Σ H ꞉ (f ∼ g) , (f-point ＝ H x₀ ∙ g-point)
-                   × (∼-trans f-comm (∼-ap-∘ s' H) ＝ ∼-trans (H ∘ s) g-comm))
- →N+1-＝-char-foreward 𝓧 𝓨 𝓯 𝓰 = ⌜ (→N+1-＝-characterization 𝓧 𝓨 𝓯 𝓰) ⌝
+  → (𝓯 ∼N+1 𝓰)
+ →N+1-＝-char-foreward 𝓯 𝓰 = ⌜ (→N+1-＝-characterization 𝓯 𝓰) ⌝
 
  →N+1-＝-char-backward
-  : (𝓧@(X , x₀ , s) : N+1-Algebra 𝓤) (𝓨@(Y , y₀ , s') : N+1-Algebra 𝓤)
-  → (𝓯@(f , f-point , f-comm) 𝓰@(g , g-point , g-comm) : 𝓧 →N+1 𝓨)
-  → (Σ H ꞉ (f ∼ g) , (f-point ＝ H x₀ ∙ g-point)
-                   × (∼-trans f-comm (∼-ap-∘ s' H) ＝ ∼-trans (H ∘ s) g-comm))
+  : (𝓯@(f , f-point , f-comm) 𝓰@(g , g-point , g-comm) : 𝓧 →N+1 𝓨)
+  → (𝓯 ∼N+1 𝓰)
   → (𝓯 ＝ 𝓰)
- →N+1-＝-char-backward 𝓧 𝓨 𝓯 𝓰 = ⌜ (→N+1-＝-characterization 𝓧 𝓨 𝓯 𝓰) ⌝⁻¹
+ →N+1-＝-char-backward 𝓯 𝓰 = ⌜ (→N+1-＝-characterization 𝓯 𝓰) ⌝⁻¹
 
 \end{code}
 
@@ -390,6 +400,8 @@ We will now construct the point of N+1-Algebra and an endomap on N+1-Algebra's w
 is injective by not surjective with respect to ≅N+1.
 
 \begin{code}
+
+module _ (𝓤 : Universe) where
 
  point-N+1 : N+1-Algebra 𝓤
  point-N+1 = (𝟙 , ⋆ , id)
@@ -516,11 +528,12 @@ Rigid-N+1-Algebra : (𝓤 : Universe) → (𝓤 ⁺) ̇
 Rigid-N+1-Algebra 𝓤 = Σ 𝓧 ꞉ N+1-Algebra 𝓤 , is-contr (𝓧 ≅N+1 𝓧)
 
 Rigid-N+1-Algebra-＝-characterization
- : ((𝓧 , contr₁) : Rigid-N+1-Algebra 𝓤) ((𝓨 , contr₂) : Rigid-N+1-Algebra 𝓤)
+ : ((𝓧 , contr₁) (𝓨 , contr₂) : Rigid-N+1-Algebra 𝓤)
  → ((𝓧 , contr₁) ＝ (𝓨 , contr₂)) ≃ (𝓧 ≅N+1 𝓨)
 Rigid-N+1-Algebra-＝-characterization {𝓤} (𝓧 , contr₁) (𝓨 , contr₂)
  = ≃-comp I (N+1-Algebra-＝-characterization 𝓤 𝓧 𝓨)
  where
+  open N+1-＝-char 
   I : ((𝓧 , contr₁) ＝ (𝓨 , contr₂)) ≃ (𝓧 ＝ 𝓨)
   I = ≃-sym (to-subtype-＝-≃ (λ - → being-singleton-is-prop fe))
 
@@ -543,10 +556,11 @@ module _ {𝓤 : Universe} where
  point-N+1-is-rigid
   = (point-N+1-automorphism , I)
   where
+   open N+1-＝-char 𝓤 (point-N+1 𝓤) (point-N+1 𝓤)
    I : is-central (point-N+1 𝓤 ≅N+1 point-N+1 𝓤) point-N+1-automorphism
    I ((f , f-point , f-comm) , f-equiv)
     = to-subtype-＝ (λ (- , _) → being-equiv-is-prop fe' -)
-       (⌜ (→N+1-＝-characterization _ _ _ _ ((f , f-point , f-comm))) ⌝⁻¹
+       (⌜ (→N+1-＝-characterization _ ((f , f-point , f-comm))) ⌝⁻¹
        ((λ _ → 𝟙-is-prop ⋆ ⋆)
          , 𝟙-is-set (𝟙-is-prop ⋆ ⋆) (𝟙-is-prop ⋆ ⋆ ∙ f-point)
          , dfunext fe (λ - → 𝟙-is-set (𝟙-is-prop ⋆ ⋆) (𝟙-is-prop ⋆ ⋆ ∙ f-comm -))))
@@ -560,13 +574,14 @@ module _ {𝓤 : Universe} where
  succ-N+1-is-rigid 𝓧@(X , x₀ , s) auto-X-contr
   = (((id , refl , ∼-refl) , id-is-equiv (X + 𝟙)) , auto-succX-contr)
   where
+   open N+1-＝-char 𝓤
    auto-X-prop : is-prop (𝓧 ≅N+1 𝓧)
    auto-X-prop = singletons-are-props auto-X-contr
    auto-succX-contr : is-central (succ-N+1 𝓤 (X , x₀ , s) ≅N+1 succ-N+1 𝓤 (X , x₀ , s))
                                  (_ , id-is-equiv (X + 𝟙))
    auto-succX-contr (𝓯@(f , f-point , f-comm) , f-equiv)
     = (to-subtype-＝ (λ (- , _) → being-equiv-is-prop fe' -)
-        (→N+1-＝-char-backward 𝓤 _ _ 𝓯 _ (f∼id , refl , dfunext fe H))) ⁻¹
+        (→N+1-＝-char-backward _ _ 𝓯 _ (f∼id , refl , dfunext fe H))) ⁻¹
     where
      open succ-data 𝓤 X x₀ s
      f-lc = equivs-are-lc f f-equiv
@@ -574,15 +589,14 @@ module _ {𝓤 : Universe} where
      succ-lc＝id : succ-lc-→N+1 ＝ (id , refl , ∼-refl)
      succ-lc＝id = ap pr₁ (auto-X-prop (succ-lc-→N+1 , succ-lc-is-equiv f-equiv)
                           ((id , refl , ∼-refl) , id-is-equiv X))
+     succ-lc∼N+1id = →N+1-＝-char-foreward _ _ succ-lc-→N+1 _ succ-lc＝id
      succ-lc∼id : succ-lc-map ∼ id
-     succ-lc∼id = pr₁ (→N+1-＝-char-foreward 𝓤 𝓧 𝓧 succ-lc-→N+1 _ succ-lc＝id)
+     succ-lc∼id = ∼N+1-to-∼ _ _ succ-lc-→N+1 _ succ-lc∼N+1id
      succ-lc-point＝succ-lc∼id : succ-lc-point ＝ succ-lc∼id x₀ 
-     succ-lc-point＝succ-lc∼id
-      = pr₁ (pr₂ (→N+1-＝-char-foreward 𝓤 𝓧 𝓧 succ-lc-→N+1 _ succ-lc＝id))
+     succ-lc-point＝succ-lc∼id = ∼N+1-to-point _ _ succ-lc-→N+1 _ succ-lc∼N+1id
      suc-lc-comm∙suc-lc∼id＝suc-lc-id
       : ∼-trans succ-lc-comm (∼-ap-∘ s succ-lc∼id) ＝ succ-lc∼id ∘ s
-     suc-lc-comm∙suc-lc∼id＝suc-lc-id
-      = pr₂ (pr₂ (→N+1-＝-char-foreward 𝓤 𝓧 𝓧 succ-lc-→N+1 _ succ-lc＝id))
+     suc-lc-comm∙suc-lc∼id＝suc-lc-id = ∼N+1-to-comm _ _ succ-lc-→N+1 _ succ-lc∼N+1id
      f∼id : f ∼ id
      f∼id (inl x) = succ-lc∼ x ∙ ap inl (succ-lc∼id x)
      f∼id (inr ⋆) = f-point
@@ -645,7 +659,7 @@ a set.
  Rigid-N+1-Algebra-is-set {(𝓧 , 𝓧-rigid)} {(𝓨 , 𝓨-rigid)} p q
   = ap-right-inverse' q II ∙ refl-left-neutral
   where
-   e = Rigid-N+1-Algebra-＝-characterization (𝓧 , 𝓧-rigid) (𝓧 , 𝓧-rigid)
+   e = Rigid-N+1-Algebra-＝-characterization _ _
    I : ⌜ e ⌝ (p ∙ q ⁻¹) ＝ ⌜ e ⌝ refl
    I = singletons-are-props 𝓧-rigid (⌜ e ⌝ (p ∙ q ⁻¹)) (⌜ e ⌝ refl)
    II : p ∙ q ⁻¹ ＝ refl
@@ -684,6 +698,7 @@ Finally, we show that the operations on rigid N+1-Algebras maintain their disjoi
                          → ¬ (rigid-succ-N+1 𝓧 ＝ rigid-point-N+1)
  rigid-point-is-not-succ (𝓧 , 𝓧-rigid) p = point-is-not-succ-N+1 𝓤 𝓧 (⌜ I ⌝ p)
   where
+   open N+1-＝-char
    I : (rigid-succ-N+1 (𝓧 , 𝓧-rigid) ＝ rigid-point-N+1) ≃ (succ-N+1 𝓤 𝓧 ＝ point-N+1 𝓤)
    I = ≃-comp (Rigid-N+1-Algebra-＝-characterization _ _)
               (≃-sym (N+1-Algebra-＝-characterization _ _ _))
