@@ -81,7 +81,9 @@ We now give some examples of large* dedekind infinite sets.
 
 Example 1:
 
-TODO: Description
+The first example (although not chronologically) is inspired by the impredicative
+encoding of the natural numbers (church numerals). Of course, in the absence of an
+impredicative universe this type won't be small. 
 
 \begin{code}
 
@@ -684,7 +686,7 @@ Finally, we show that the operations on rigid N+1-Algebras maintain their disjoi
   where
    I : (rigid-succ-N+1 (𝓧 , 𝓧-rigid) ＝ rigid-point-N+1) ≃ (succ-N+1 𝓤 𝓧 ＝ point-N+1 𝓤)
    I = ≃-comp (Rigid-N+1-Algebra-＝-characterization _ _)
-                (≃-sym (N+1-Algebra-＝-characterization _ _ _))
+              (≃-sym (N+1-Algebra-＝-characterization _ _ _))
 
 \end{code}
 
