@@ -234,7 +234,7 @@ characterize the identity type of N+1-Algebra.
 
 \begin{code}
 
-module _ (𝓤 : Universe) where
+module N+1-＝-char (𝓤 : Universe) (𝓧@(X , x₀ , s) 𝓨@(Y , y₀ , s') : N+1-Algebra 𝓤) where
 
  N+1-unbiased-lens : Unbiased-Lens 𝓤 𝓤 (universe-refl-graph 𝓤)
  N+1-unbiased-lens
@@ -291,14 +291,11 @@ We now give the characterization of the identity type of N+1-algebras.
 
 \begin{code}
 
-module N+1-＝-char (𝓤 : Universe) (𝓧@(X , x₀ , s) 𝓨@(Y , y₀ , s') : N+1-Algebra 𝓤) where
-
  N+1-Algebra-＝-characterization : (𝓧 ＝ 𝓨) ≃ (𝓧 ≅N+1 𝓨)
  N+1-Algebra-＝-characterization = ≃-comp I (≃-sym (≅N+1≃≅'N+1 𝓧 𝓨))
   where
    I : (𝓧 ＝ 𝓨) ≃ (𝓧 ≅'N+1 𝓨)
-   I = id-equiv-edge (N+1-unbiased-lens-total 𝓤 , N+1-unbiased-lens-total-univalent 𝓤)
-        𝓧 𝓨
+   I = id-equiv-edge (N+1-unbiased-lens-total , N+1-unbiased-lens-total-univalent) 𝓧 𝓨
 
 \end{code}
 
@@ -528,13 +525,13 @@ Rigid-N+1-Algebra : (𝓤 : Universe) → (𝓤 ⁺) ̇
 Rigid-N+1-Algebra 𝓤 = Σ 𝓧 ꞉ N+1-Algebra 𝓤 , is-contr (𝓧 ≅N+1 𝓧)
 
 Rigid-N+1-Algebra-＝-characterization
- : ((𝓧 , contr₁) (𝓨 , contr₂) : Rigid-N+1-Algebra 𝓤)
- → ((𝓧 , contr₁) ＝ (𝓨 , contr₂)) ≃ (𝓧 ≅N+1 𝓨)
-Rigid-N+1-Algebra-＝-characterization {𝓤} (𝓧 , contr₁) (𝓨 , contr₂)
+ : ((𝓧 , r) (𝓨 , r') : Rigid-N+1-Algebra 𝓤)
+ → ((𝓧 , r) ＝ (𝓨 , r')) ≃ (𝓧 ≅N+1 𝓨)
+Rigid-N+1-Algebra-＝-characterization {𝓤} (𝓧 , r) (𝓨 , r')
  = ≃-comp I (N+1-Algebra-＝-characterization 𝓤 𝓧 𝓨)
  where
   open N+1-＝-char 
-  I : ((𝓧 , contr₁) ＝ (𝓨 , contr₂)) ≃ (𝓧 ＝ 𝓨)
+  I : ((𝓧 , r) ＝ (𝓨 , r')) ≃ (𝓧 ＝ 𝓨)
   I = ≃-sym (to-subtype-＝-≃ (λ - → being-singleton-is-prop fe))
 
 \end{code}
@@ -544,7 +541,7 @@ endomap succ-N+1.
 
 \begin{code}
 
-module _ {𝓤 : Universe} where
+module _ (𝓤 : Universe) where
 
  point-N+1-map : point-N+1 𝓤 →N+1 point-N+1 𝓤
  point-N+1-map = (id , 𝟙-is-prop ⋆ ⋆ , (λ - → 𝟙-is-prop ⋆ ⋆))
@@ -701,13 +698,13 @@ Thus, Rigid-N+1-Algebra is an example of a dedekind infinite set.
 
 \begin{code}
 
- Rigid-N+1-Algebra-is-dedekind-infinite
-  : is-dedekind-infinite-set (Rigid-N+1-Algebra 𝓤)
- Rigid-N+1-Algebra-is-dedekind-infinite 
-  = record{is-set-Inf = Rigid-N+1-Algebra-is-set;
-           el-Inf = rigid-point-N+1;
-           map-Inf = rigid-succ-N+1;
-           map-inj = rigid-succ-injective;
-           el-not-img = rigid-point-is-not-succ}
+Rigid-N+1-Algebra-is-dedekind-infinite
+ : (𝓤 : Universe) → is-dedekind-infinite-set (Rigid-N+1-Algebra 𝓤)
+Rigid-N+1-Algebra-is-dedekind-infinite 𝓤
+ = record{is-set-Inf = Rigid-N+1-Algebra-is-set 𝓤;
+          el-Inf = rigid-point-N+1 𝓤;
+          map-Inf = rigid-succ-N+1 𝓤;
+          map-inj = rigid-succ-injective 𝓤;
+          el-not-img = rigid-point-is-not-succ 𝓤}
 
 \end{code}
