@@ -1,18 +1,27 @@
 Martin Escardo, 9th September 2026.
 
-This file follows the definitions, lemmas, propositions, theorems,
-examples and remarks of the paper
+This is an Agda companion for the preprint
+
+   Compact totally separated types
+   -------------------------------
+
+   https://arxiv.org/abs/2609.10447v4, 12th November 2026
 
    Martín Hötzel Escardó
-   Compact totally separated types
-   https://arxiv.org/abs/2609.10447
-   https://www.cs.bham.ac.uk/~mhe/TypeTopology/TypeTopology.CompactTotallySeparatedTypesArticle.html
+   https://www.cs.bham.ac.uk/~mhe/
 
-in the same order and with the same numbering, including the
-mathematical discussions in its prose, so that a reader of the paper
-can walk this file alongside it. The name of each entry is the number
-the item has in the paper, and the comment after it is the LaTeX label
-of that item.
+   This file is
+   https://github.com/martinescardo/TypeTopology/blob/master/source/TypeTopology/CompactTotallySeparatedTypesArticle.lagda
+
+   Readers of earlier arXiv versions of the paper should use the Agda
+   companions [1], [2] and [3] below instead.
+
+This file follows the definitions, lemmas, propositions, theorems,
+examples and remarks of the paper above, in the same order and with
+the same numbering, including the mathematical discussions in its
+prose, so that a reader of the paper can walk this file alongside
+it. The name of each entry is the number the item has in the paper,
+and the comment after it is the LaTeX label of that item.
 
 Claims that the paper makes in running prose, outside proofs, appear
 here too, under names beginning with Prose. Each of them is named in
@@ -30,6 +39,20 @@ minimize the number of assumptions for each result, and readers
 interested in such foundational issues can follow the definitions
 given here to find out exactly what assumptions each result uses.
 
+[1] https://arxiv.org/abs/2609.10447v1, 9th September 2026
+
+    https://github.com/martinescardo/TypeTopology/blob/0025fb18cda5504f36b74cdbd2a05a8a4e1c1974/source/TypeTopology/CompactTotallySeparatedTypesArticle.lagda
+
+[2] https://arxiv.org/abs/2609.10447v2, 15th September 2026
+
+    https://github.com/martinescardo/TypeTopology/blob/c3e7e439d47ab9c0dfa0849b368bd076be0a19fb/source/TypeTopology/CompactTotallySeparatedTypesArticle.lagda
+
+[3] https://arxiv.org/abs/2609.10447v3, 28th September 2026
+
+    https://github.com/martinescardo/TypeTopology/blob/9efc8c7a826aba91d5c143edb9b9d3219f133f4e/source/TypeTopology/CompactTotallySeparatedTypesArticle.lagda
+
+Cite as
+
 @misc{escardo2026compacttotallyseparatedtypes,
       title={Compact totally separated types},
       author={Mart\'{i}n H\"otzel Escard\'o},
@@ -46,6 +69,9 @@ given here to find out exactly what assumptions each result uses.
 
 open import UF.PropTrunc
 open import UF.Size
+open import UF.Yoneda using (univalence-via-singletons←)
+open import UF.EquivalenceExamples using (Σ-cong)
+open import UF.Equiv-FunExt using (≃-Sym)
 open import UF.Univalence
 
 module TypeTopology.CompactTotallySeparatedTypesArticle
@@ -104,6 +130,8 @@ open import TypeTopology.DecidabilityOfNonContinuity fe₀
              ¬WLPO-iff-all-maps-are-¬¬-continuous ;
              MP-and-¬WLPO-give-that-all-functions-are-continuous)
 open import TypeTopology.Density
+open import TypeTopology.DenseMapsProperties using (surjections-are-dense)
+open import UF.Base using (transport-ap)
 open import UF.ClassicalLogic
 open import UF.DiscreteAndSeparated
 open import UF.Embeddings
@@ -119,6 +147,8 @@ open import Quotient.GivesSetReplacement
 open import Quotient.Type using (set-quotients-exist)
 open import UF.PairFun
 open import UF.Retracts
+open import UF.Retracts-FunExt
+      using (codomain-is-retract-of-function-space-with-pointed-domain)
 open import UF.Sets
 open import UF.SubtypeClassifier
 open import UF.SubtypeClassifier-Properties
@@ -140,10 +170,15 @@ open import CantorSchroederBernstein.CSB-WLPO
 open import SyntheticHomotopyTheory.Circle.Construction pt (ua 𝓤₀)
       using (Tℤ ; loops-at-base-equivalent-to-ℤ)
  renaming (base to base-of-Tℤ)
+open import TypeTopology.Cantor using (𝟚ᴺ ; module notions-of-continuity)
+open notions-of-continuity 𝟚 𝟚-is-discrete using (uniformly-continuous)
+open import TypeTopology.CantorSearch
+      using (Cantor-uniformly-searchable ; having-root-is-decidable)
 open import TypeTopology.DisconnectedTypes
 open import TypeTopology.ExtendedSumCompact fe
 open import TypeTopology.ExtensionTotallySeparated
 open import TypeTopology.GenericConvergentSequenceCompactness fe₀
+open import TypeTopology.ConvergentSequenceHasInf fe₀ using (ℕ∞-has-inf)
 open import TypeTopology.MicroTychonoff
 open import TypeTopology.WeaklyCompactTypes fe pt
 open import InjectiveTypes.Blackboard fe
@@ -180,7 +215,16 @@ open import Ordinals.Underlying
 open import Ordinals.WellOrderArithmetic
 open import TypeTopology.SquashedSum fe
 open import TypeTopology.SquashedCantor fe
-      using (Cantor ; 𝔻 ; 𝔻-Cantor-≃-Cantor)
+      using (Cantor ;
+             𝔻-Cantor-≃-Cantor ;
+             is-Cantor-𝔻-coalgebra-map ;
+             Cantor-is-final-𝔻-coalgebra)
+open import TypeTopology.DelayMonad fe
+      using (𝔻 ;
+             is-𝔻-coalgebra-map ;
+             𝔻-is-final-coalgebra)
+open import TypeTopology.BoundedDecreasingSequences fe'
+      using (𝔹 ; 𝔹-is-compact∙ ; 𝔹-is-totally-separated)
 
 open import Ordinals.BrouwerCodes
 open import Ordinals.BrouwerCodesInterpretations ua pt sr
@@ -241,6 +285,10 @@ Theorem-2-5 : {X : 𝓤 ̇ } (x : X)
             → ((y : X) → collapsible (x ＝ y))
             → (y : X) → is-prop (x ＝ y)
 Theorem-2-5 = local-hedberg
+
+-- thm:hedberg, at every point
+Theorem-2-5' : {X : 𝓤 ̇ } → Id-collapsible X → is-set X
+Theorem-2-5' = Id-collapsibles-are-sets
 
 -- def:Omega
 Definition-2-6 : (𝓤 : Universe) → 𝓤 ⁺ ̇
@@ -308,6 +356,22 @@ Definition-2-14 = is-small
 
 Definition-2-14-locally : 𝓤 ⁺ ̇ → 𝓤 ⁺ ̇
 Definition-2-14-locally = is-locally-small
+
+-- claim smallness-and-univalence
+Prose-smallness-and-univalence : Univalence
+                               → (X : 𝓤 ̇ ) (𝓥 : Universe)
+                               → is-prop (X is 𝓥 small)
+Prose-smallness-and-univalence = being-small-is-prop
+
+Prose-smallness-and-univalence' : ((X : 𝓤 ̇ ) → is-prop (X is 𝓤 small))
+                                → is-univalent 𝓤
+Prose-smallness-and-univalence' {𝓤} h = univalence-via-singletons← γ
+ where
+  γ : (X : 𝓤 ̇ ) → ∃! Y ꞉ 𝓤 ̇ , X ≃ Y
+  γ X = pointed-props-are-singletons (X , ≃-refl X) (equiv-to-prop e (h X))
+   where
+    e : (Σ Y ꞉ 𝓤 ̇ , X ≃ Y) ≃ (Σ Y ꞉ 𝓤 ̇ , Y ≃ X)
+    e = Σ-cong (λ Y → ≃-Sym fe)
 
 -- def:set-replacement
 Definition-2-15 : 𝓤ω
@@ -388,6 +452,21 @@ Definition-2-20-is-prop
  : {X : 𝓤 ̇ } {Y : 𝓥 ̇ } (f : X → Y) → is-prop (is-dense f)
 Definition-2-20-is-prop = being-dense-is-prop fe'
 
+-- claim em-dense-surjection
+Prose-em-dense-surjection : {X : 𝓤 ̇ } {Y : 𝓥 ̇ } (f : X → Y)
+                          → is-surjection f
+                          → is-dense f
+Prose-em-dense-surjection = surjections-are-dense pt
+
+Prose-em-dense-surjection' : EM (𝓤 ⊔ 𝓥)
+                           → {X : 𝓤 ̇ } {Y : 𝓥 ̇ } (f : X → Y)
+                           → is-dense f
+                           → is-surjection f
+Prose-em-dense-surjection' em f d y =
+ Cases (em (y ∈image f) (being-in-the-image-is-prop y f))
+  id
+  (λ (ν : ¬ (y ∈image f)) → 𝟘-elim (d (y , (λ (x , p) → ν ∣ x , p ∣))))
+
 -- lem:dense-into-nn-separated-rc
 Lemma-2-21 : {X : 𝓤 ̇ } {Y : 𝓥 ̇ } {Z : Y → 𝓦 ̇ } {j : X → Y} {f g : Π Z}
            → is-dense j
@@ -408,6 +487,19 @@ Lemma-2-21' = dense-maps-into-¬¬-separated-types-are-rc
 Lemma-2-22 : 𝟚 → Ω 𝓤
 Lemma-2-22 = 𝟚-to-Ω
 
+Lemma-2-22' : is-embedding (𝟚-to-Ω {𝓤})
+Lemma-2-22' {𝓤} = 𝟚-to-Ω-is-embedding (fe 𝓤 𝓤) (pe 𝓤)
+
+Lemma-2-22'' : is-dense (𝟚-to-Ω {𝓤})
+Lemma-2-22'' {𝓤} (p , ν) =
+ no-truth-values-other-than-⊥-or-⊤ (fe 𝓤 𝓤) (pe 𝓤) (p , I , II)
+ where
+  I : p ≠ ⊥
+  I e = ν (₀ , (e ⁻¹))
+
+  II : p ≠ ⊤
+  II e = ν (₁ , (e ⁻¹))
+
 -- def:global-choice
 Definition-2-23 : (𝓤 : Universe) → 𝓤 ⁺ ̇
 Definition-2-23 = Global-Choice
@@ -423,17 +515,32 @@ Prose-global-choice-reformulation' = Global-Choice'-gives-Global-Choice
 Definition-2-24 : (𝓤 : Universe) → 𝓤 ⁺ ̇
 Definition-2-24 = EM
 
+\end{code}
+
+Definition 2.25 states LPO and WLPO for binary sequences. In this
+form, LPO is literally the compactness of ℕ, and WLPO is
+WLPO-traditional. TypeTopology's LPO and WLPO, which the entries
+below use from here on, are the formulations over ℕ∞, equivalent to
+these by the entries Example-3-1-LPO and Example-3-1-WLPO.
+
+Labels: Definition 2.25 = def:lpo-wlpo.
+
+\begin{code}
+
 -- def:lpo-wlpo
 Definition-2-25 : 𝓤₀ ̇
-Definition-2-25 = LPO
+Definition-2-25 = is-compact ℕ
 
 Definition-2-25' : 𝓤₀ ̇
-Definition-2-25' = WLPO
+Definition-2-25' = WLPO-traditional
 
 -- claim compactness-of-N-is-LPO
 Prose-compactness-of-N-is-LPO : is-compact ℕ ↔ LPO
 Prose-compactness-of-N-is-LPO = compact-ℕ-gives-LPO fe₀ ,
                                 LPO-gives-compact-ℕ fe₀
+
+Prose-compactness-of-N-is-LPO' : is-Π-compact ℕ ↔ WLPO
+Prose-compactness-of-N-is-LPO' = Π-compact-ℕ-gives-WLPO , WLPO-gives-Π-compact-ℕ
 
 -- claim EM-LPO-WLPO
 Prose-EM-LPO-WLPO : EM 𝓤₀ → LPO
@@ -534,6 +641,30 @@ Example-3-1'' : {X : 𝓤 ̇ } (κ : X → 𝟙 + X)
               → ∃! h ꞉ (X → ℕ∞), is-homomorphism κ h
 Example-3-1'' = PRED-is-the-homotopy-final-coalgebra
 
+\end{code}
+
+The last claim of Example 3.1 is that LPO and WLPO, which Definition
+2.25 states for binary sequences, are equivalent to deciding whether a
+point of ℕ∞ is finite and whether it is ∞. For LPO, the formulation of
+Definition 2.25 is literally the compactness of ℕ, and LPO' is the
+decision of finiteness. For WLPO, TypeTopology's WLPO is the decision
+of equality with ∞, and WLPO-traditional is the formulation of
+Definition 2.25.
+
+Labels: Example 3.1 = ex:NInf, Definition 2.25 = def:lpo-wlpo.
+
+\begin{code}
+
+-- ex:NInf, LPO as the decision of finiteness
+Example-3-1-LPO : is-compact ℕ ↔ LPO'
+Example-3-1-LPO = LPO-gives-LPO' ∘ compact-ℕ-gives-LPO fe₀ ,
+                  LPO-gives-compact-ℕ fe₀ ∘ LPO'-gives-LPO
+
+-- ex:NInf, WLPO as the decision of equality with ∞
+Example-3-1-WLPO : WLPO-traditional ↔ WLPO
+Example-3-1-WLPO = WLPO-traditional-gives-WLPO fe₀ ,
+                   WLPO-gives-WLPO-traditional fe₀
+
 -- def:isolated
 Definition-3-2 : {X : 𝓤 ̇ } → X → 𝓤 ̇
 Definition-3-2 = is-isolated
@@ -615,6 +746,18 @@ Proposition-3-6-3 : {X : 𝓤 ̇ } {Y : X → 𝓥 ̇ }
                   → is-discrete (Σ Y)
 Proposition-3-6-3 = Σ-is-discrete
 
+-- prop:discrete-closure (3), item:discrete-sigma, subtypes
+Proposition-3-6-3-subtype : {X : 𝓤 ̇ } {P : X → 𝓥 ̇ }
+                          → ((x : X) → is-prop (P x))
+                          → is-discrete X
+                          → is-discrete (Σ P)
+Proposition-3-6-3-subtype = subtype-is-discrete
+
+-- prop:discrete-closure (3), item:discrete-sigma, binary products
+Proposition-3-6-3-× : {X : 𝓤 ̇ } {Y : 𝓥 ̇ }
+                    → is-discrete X → is-discrete Y → is-discrete (X × Y)
+Proposition-3-6-3-× = ×-is-discrete
+
 -- prop:discrete-closure (4), item:discrete-sigma-isolated
 Proposition-3-6-4 : {X : 𝓤 ̇ } {Y : X → 𝓥 ̇ } {x : X} {y : Y x}
                   → is-isolated x
@@ -633,6 +776,11 @@ Proposition-3-6-4'' : {X : 𝓤 ̇ } {Y : 𝓥 ̇ } {x : X} {y : Y}
                     → is-isolated x
 Proposition-3-6-4'' = ×-isolated-left
 
+Proposition-3-6-4''' : {X : 𝓤 ̇ } {Y : 𝓥 ̇ } {x : X} {y : Y}
+                     → is-isolated (x , y)
+                     → is-isolated y
+Proposition-3-6-4''' = ×-isolated-right
+
 -- prop:discrete-closure (5), item:discrete-reflected
 Proposition-3-6-5 : {X : 𝓤 ̇ } {Y : 𝓥 ̇ } (f : X → Y)
                   → left-cancellable f
@@ -644,19 +792,26 @@ Proposition-3-6-5' : {X : 𝓤 ̇ } {Y : 𝓥 ̇ } (f : X → Y)
                    → (x : X) → is-isolated x → is-isolated (f x)
 Proposition-3-6-5' = equivs-preserve-isolatedness
 
--- lem:discrete-exponential (1)
-Lemma-3-7-1 : {X : 𝓤 ̇ } {Y : 𝓥 ̇ }
-            → has-two-distinct-points Y
-            → is-discrete (X → Y)
-            → is-decidable (is-empty X)
-Lemma-3-7-1 = discrete-exponential-has-decidable-emptiness-of-exponent fe'
+-- prop:discrete-exponential (1)
+Proposition-3-7-1 : {X : 𝓤 ̇ } {Y : 𝓥 ̇ }
+                  → has-two-distinct-points Y
+                  → is-discrete (X → Y)
+                  → is-decidable (is-empty X)
+Proposition-3-7-1 =
+ discrete-exponential-has-decidable-emptiness-of-exponent fe'
 
--- lem:discrete-exponential (2)
-Lemma-3-7-2 : {P : 𝓤 ̇ } {X : 𝓥 ̇ } (f : P → X)
-            → is-prop P
-            → ((p : P) → is-isolated (f p))
-            → is-embedding f
-Lemma-3-7-2 = maps-of-props-into-isolated-points-are-embeddings
+-- prop:discrete-exponential (2)
+Proposition-3-7-2 : {P : 𝓤 ̇ } {X : 𝓥 ̇ } (f : P → X)
+                  → is-prop P
+                  → ((p : P) → is-h-isolated (f p))
+                  → is-embedding f
+Proposition-3-7-2 = maps-of-props-into-h-isolated-points-are-embeddings
+
+Proposition-3-7-2' : {P : 𝓤 ̇ } {X : 𝓥 ̇ } (f : P → X)
+                   → is-prop P
+                   → ((p : P) → is-isolated (f p))
+                   → is-embedding f
+Proposition-3-7-2' = maps-of-props-into-isolated-points-are-embeddings
 
 -- def:tot-sep
 Definition-3-8 : 𝓤 ̇ → 𝓤 ̇
@@ -674,9 +829,9 @@ Lemma-3-9-2 = totally-separated-types-are-¬¬-separated
 Lemma-3-9-3 : (X : 𝓤 ̇ ) → is-totally-separated X → is-set X
 Lemma-3-9-3 = totally-separated-types-are-sets fe'
 
--- lem:tot-sep-basic (3), item:ts-is-set, the propositionhood
-Lemma-3-9-3' : (X : 𝓤 ̇ ) → is-prop (is-totally-separated X)
-Lemma-3-9-3' {𝓤} = being-totally-separated-is-prop (fe 𝓤 𝓤)
+-- lem:tot-sep-basic (4), item:being-ts-is-prop
+Lemma-3-9-4 : (X : 𝓤 ̇ ) → is-prop (is-totally-separated X)
+Lemma-3-9-4 {𝓤} = being-totally-separated-is-prop (fe 𝓤 𝓤)
 
 \end{code}
 
@@ -699,8 +854,11 @@ Examples-3-10-1 s = +disjoint (loops-are-a-proposition (inl ⋆) (inr (inl 0)))
                              (s {base-of-Tℤ} {base-of-Tℤ})
 
 -- ex:tot-sep-failures (2), item:Omega-tot-sep-gives-EM
-Examples-3-10-2 : is-totally-separated (Ω 𝓤) → EM 𝓤
-Examples-3-10-2 {𝓤} = Ω-totally-separated-gives-EM (pe 𝓤) fe'
+Examples-3-10-2 : is-¬¬-separated (Ω 𝓤) → EM 𝓤
+Examples-3-10-2 {𝓤} = Ω-¬¬-separated-gives-EM (pe 𝓤) (fe 𝓤 𝓤)
+
+Examples-3-10-2' : is-totally-separated (Ω 𝓤) → EM 𝓤
+Examples-3-10-2' {𝓤} = Ω-totally-separated-gives-EM (pe 𝓤) fe'
 
 -- ex:tot-sep-failures (3), item:two-infinities-not-tot-sep
 Examples-3-10-3 : is-totally-separated ℕ∞₂ → ¬¬ WLPO
@@ -782,26 +940,36 @@ Proposition-3-12-4 : {X : 𝓤 ̇ } {Y : X → 𝓥 ̇ }
 Proposition-3-12-4 = Π-is-totally-separated fe'
 
 -- ex:tot-sep (2), item:simple-types
-Examples-3-13-1 : 𝓤₀ ̇ → 𝓤₁ ̇
-Examples-3-13-1 = simple-type
+Examples-3-13-2 : 𝓤₀ ̇ → 𝓤₁ ̇
+Examples-3-13-2 = simple-type
 
-Examples-3-13-1' : {X : 𝓤₀ ̇ } → simple-type X → is-totally-separated X
-Examples-3-13-1' = simple-types-are-totally-separated
+Examples-3-13-2' : {X : 𝓤₀ ̇ } → simple-type X → is-totally-separated X
+Examples-3-13-2' = simple-types-are-totally-separated
 
-Examples-3-13-1'' : {X : 𝓤₀ ̇ } → simple-type X → retract ℕ of X
-Examples-3-13-1'' = ℕ-is-retract-of-any-simple-type
+Examples-3-13-2'' : {X : 𝓤₀ ̇ } → simple-type X → retract ℕ of X
+Examples-3-13-2'' = ℕ-is-retract-of-any-simple-type
 
 -- ex:tot-sep (2), item:simple-types, pointedness and the retract clause
-Examples-3-13-1-pointed : {X : 𝓤₀ ̇ } → simple-type X → X
-Examples-3-13-1-pointed = simple-types-pointed
+Examples-3-13-2-pointed : {X : 𝓤₀ ̇ } → simple-type X → X
+Examples-3-13-2-pointed = simple-types-pointed
 
-Examples-3-13-1-r : {X A : 𝓤₀ ̇ }
+Examples-3-13-2-r : {X A : 𝓤₀ ̇ }
                   → retract A of ℕ → simple-type X → retract A of X
-Examples-3-13-1-r = simple-types-r
+Examples-3-13-2-r = simple-types-r
+
+-- ex:tot-sep (2), item:simple-types, the induction step of the retract
+Examples-3-13-2-r-step : {X : 𝓤 ̇ } {Y : 𝓥 ̇ } {A : 𝓦 ̇ }
+                       → X → retract A of Y → retract A of (X → Y)
+Examples-3-13-2-r-step x =
+ retracts-compose (codomain-is-retract-of-function-space-with-pointed-domain x)
 
 -- ex:tot-sep (3), item:cantor-not-discrete
-Examples-3-13-2 : is-discrete (ℕ → 𝟚) → WLPO
-Examples-3-13-2 = ℕ∞-discrete-gives-WLPO ∘ retract-is-discrete (ℕ∞-retract-of-Cantor fe₀)
+Examples-3-13-3 : is-discrete (ℕ → 𝟚) → WLPO
+Examples-3-13-3 = ℕ∞-discrete-gives-WLPO ∘ retract-is-discrete (ℕ∞-retract-of-Cantor fe₀)
+
+-- ex:tot-sep (3), item:cantor-not-discrete, total separatedness
+Examples-3-13-3' : is-totally-separated (ℕ → 𝟚)
+Examples-3-13-3' = Cantor-is-totally-separated fe₀
 
 -- lem:sigma-NInf-tot-sep
 Lemma-3-14 : (A : ℕ∞ → 𝓥 ̇ )
@@ -868,6 +1036,13 @@ Lemma-4-2 = compact-types-are-Compact
 Lemma-4-2' : {X : 𝓤 ̇ } → is-Compact X {𝓤₀} → is-compact X
 Lemma-4-2' = Compact-types-are-compact
 
+-- lem:compact-formulations, the proposition valued families
+Lemma-4-2'' : {X : 𝓤 ̇ } → is-compact X → Σ-Compact' X {𝓥}
+Lemma-4-2'' c A _ = compact-types-are-Compact c A
+
+Lemma-4-2''' : {X : 𝓤 ̇ } → Σ-Compact' X {𝓤₀} → is-compact X
+Lemma-4-2''' = Compact'-types-are-compact
+
 -- lem:compact-decidable
 Lemma-4-3 : (X : 𝓤 ̇ ) → is-compact X → is-decidable X
 Lemma-4-3 = compact-types-are-decidable
@@ -919,6 +1094,11 @@ Lemma-4-6-1' = compact∙-types-are-pointed
 Lemma-4-6-2 : {X : 𝓤 ̇ } → is-compact X → X → is-compact∙ X
 Lemma-4-6-2 = compact-pointed-types-are-compact∙
 
+-- lem:compact-pt, a universal witness is a root iff p has a root
+Lemma-4-6-root : {X : 𝓤 ̇ } → is-compact∙ X → (p : X → 𝟚)
+               → Σ x₀ ꞉ X , (p has-a-root ↔ x₀ is-a-root-of p)
+Lemma-4-6-root = putative-root
+
 -- ex:compact-pt-basic (1)
 Examples-4-7-1 : is-compact∙ 𝟚
 Examples-4-7-1 = 𝟚-is-compact∙
@@ -930,6 +1110,13 @@ Examples-4-7-2 {𝓤} = Ω-is-compact∙ (fe 𝓤 𝓤) (pe 𝓤)
 -- ex:compact-pt-basic (3), item:NInf-compact
 Examples-4-7-3 : is-compact∙ ℕ∞
 Examples-4-7-3 = ℕ∞-compact∙
+
+-- ex:compact-pt-basic (3), the infimum of the roots
+Examples-4-7-3' : has-inf _≼ℕ∞_
+Examples-4-7-3' = ℕ∞-has-inf
+
+Examples-4-7-3'' : has-infs-of-complemented-subsets ℕ∞ᵒ
+Examples-4-7-3'' = ℕ∞ᵒ-has-infs-of-complemented-subsets (pe 𝓤₀)
 
 -- thm:compact-closure (1), item:compact-zero-one
 Theorem-4-8-1-𝟘 : is-Compact (𝟘 {𝓤}) {𝓥}
@@ -1040,118 +1227,156 @@ so it has no entry. What it says about finite products is Theorem 4.8(3).
 Labels: Remark 4.12 = rem:tychonoff-independence,
 Theorem 4.8(3) = thm:compact-closure(item:compact-sigma).
 
+The paragraph after Remark 4.12 claims that the Brouwerian principle
+that all maps of the Cantor type into a discrete type are uniformly
+continuous makes the Cantor type compact. The paper does not adopt
+this principle, and so the claim takes it as a hypothesis. The two
+primed entries are the notions of modulus of uniform continuity and of
+uniform continuity that the paragraph defines.
+
+Labels: Remark 4.12 = rem:tychonoff-independence.
+
 \begin{code}
 
--- prop:weakly-compact-basic (1), item:weak-compact-are-props
-Proposition-4-13-1 : {X : 𝓤 ̇ } → is-prop (is-∃-compact X)
-Proposition-4-13-1 = ∃-compactness-is-prop
+-- claim uniform-continuity-gives-cantor-compact
+Prose-uniform-continuity-gives-cantor-compact
+ : ((N : 𝓤₀ ̇ ) (d : is-discrete N) (p : 𝟚ᴺ → N)
+      → notions-of-continuity.uniformly-continuous N d p)
+ → (p : 𝟚ᴺ → 𝟚) → is-decidable (Σ α ꞉ 𝟚ᴺ , p α ＝ ₀)
+Prose-uniform-continuity-gives-cantor-compact ucp p
+ = having-root-is-decidable p (ucp 𝟚 𝟚-is-discrete p)
 
-Proposition-4-13-1' : {X : 𝓤 ̇ } → is-prop (is-Π-compact X)
-Proposition-4-13-1' = Π-compactness-is-prop
+Prose-uniform-continuity-gives-cantor-compact'
+ : (N : 𝓤 ̇ ) → is-discrete N → ℕ → (𝟚ᴺ → N) → 𝓤 ̇
+Prose-uniform-continuity-gives-cantor-compact' N d
+ = notions-of-continuity._is-a-modulus-of-uc-of_ N d
+
+Prose-uniform-continuity-gives-cantor-compact''
+ : (N : 𝓤 ̇ ) → is-discrete N → (𝟚ᴺ → N) → 𝓤 ̇
+Prose-uniform-continuity-gives-cantor-compact'' N d
+ = notions-of-continuity.uniformly-continuous N d
+
+-- prop:cantor-uniform-search
+Proposition-4-13 : (p : 𝟚ᴺ → 𝟚)
+                 → uniformly-continuous p
+                 → Σ α₀ ꞉ 𝟚ᴺ , (p α₀ ＝ ₁ → (α : 𝟚ᴺ) → p α ＝ ₁)
+Proposition-4-13 = Cantor-uniformly-searchable
+
+Proposition-4-13' : (p : 𝟚ᴺ → 𝟚)
+                  → uniformly-continuous p
+                  → is-decidable (Σ α ꞉ 𝟚ᴺ , p α ＝ ₀)
+Proposition-4-13' = having-root-is-decidable
+
+-- prop:weakly-compact-basic (1), item:weak-compact-are-props
+Proposition-4-14-1 : {X : 𝓤 ̇ } → is-prop (is-∃-compact X)
+Proposition-4-14-1 = ∃-compactness-is-prop
+
+Proposition-4-14-1' : {X : 𝓤 ̇ } → is-prop (is-Π-compact X)
+Proposition-4-14-1' = Π-compactness-is-prop
 
 -- prop:weakly-compact-basic (2), item:compact-gives-exists-compact
-Proposition-4-13-2 : {X : 𝓤 ̇ } → is-compact X → is-∃-compact X
-Proposition-4-13-2 = compact-types-are-∃-compact
+Proposition-4-14-2 : {X : 𝓤 ̇ } → is-compact X → is-∃-compact X
+Proposition-4-14-2 = compact-types-are-∃-compact
 
 -- prop:weakly-compact-basic (3), item:exists-gives-pi-compact
-Proposition-4-13-3 : {X : 𝓤 ̇ } → is-∃-compact X → is-Π-compact X
-Proposition-4-13-3 = ∃-compact-types-are-Π-compact
+Proposition-4-14-3 : {X : 𝓤 ̇ } → is-∃-compact X → is-Π-compact X
+Proposition-4-14-3 = ∃-compact-types-are-Π-compact
 
 -- prop:weakly-compact-basic (4), item:exists-compact-stability
-Proposition-4-13-4
+Proposition-4-14-4
  : {X : 𝓤 ̇ }
  → is-∃-compact X
  → (p : X → 𝟚) → ¬¬ (∃ x ꞉ X , p x ＝ ₀) → ∃ x ꞉ X , p x ＝ ₀
-Proposition-4-13-4 = ∃-compactness-gives-Markov
+Proposition-4-14-4 = ∃-compactness-gives-Markov
 
 -- prop:weakly-compact-basic (5), item:pi-compact-isolated
-Proposition-4-13-5 : {X : 𝓤 ̇ } → is-Π-compact' X → is-Π-compact X
-Proposition-4-13-5 = Π-compact'-types-are-Π-compact
+Proposition-4-14-5 : {X : 𝓤 ̇ } → is-Π-compact' X → is-Π-compact X
+Proposition-4-14-5 = Π-compact'-types-are-Π-compact
 
-Proposition-4-13-5' : {X : 𝓤 ̇ } → is-Π-compact X → is-Π-compact' X
-Proposition-4-13-5' = Π-compact-types-are-Π-compact'
+Proposition-4-14-5' : {X : 𝓤 ̇ } → is-Π-compact X → is-Π-compact' X
+Proposition-4-14-5' = Π-compact-types-are-Π-compact'
 
 -- prop:weakly-compact-basic (6), item:weakly-compact-reflection
-Proposition-4-13-6 : (X : 𝓤 ̇ ) → is-∃-compact X ↔ is-∃-compact (𝕋 X)
-Proposition-4-13-6 X = ∃-compact-types-are-∃-compact-𝕋 X ,
+Proposition-4-14-6 : (X : 𝓤 ̇ ) → is-∃-compact X ↔ is-∃-compact (𝕋 X)
+Proposition-4-14-6 X = ∃-compact-types-are-∃-compact-𝕋 X ,
                        ∃-compact-𝕋-types-are-∃-compact X
 
-Proposition-4-13-6' : (X : 𝓤 ̇ ) → is-Π-compact X ↔ is-Π-compact (𝕋 X)
-Proposition-4-13-6' X = Π-compact-types-are-Π-compact-𝕋 X ,
+Proposition-4-14-6' : (X : 𝓤 ̇ ) → is-Π-compact X ↔ is-Π-compact (𝕋 X)
+Proposition-4-14-6' X = Π-compact-types-are-Π-compact-𝕋 X ,
                         Π-compact-𝕋-types-are-Π-compact X
 
 -- prop:weakly-compact-closure (1), item:weak-compact-retracts
-Proposition-4-14-1 : {X : 𝓤 ̇ } {Y : 𝓥 ̇ } (f : X → Y)
+Proposition-4-15-1 : {X : 𝓤 ̇ } {Y : 𝓥 ̇ } (f : X → Y)
                    → is-surjection f → is-∃-compact X → is-∃-compact Y
-Proposition-4-14-1 = codomain-of-surjection-is-∃-compact
+Proposition-4-15-1 = codomain-of-surjection-is-∃-compact
 
-Proposition-4-14-1' : {X : 𝓤 ̇ } {Y : 𝓥 ̇ } (f : X → Y)
+Proposition-4-15-1' : {X : 𝓤 ̇ } {Y : 𝓥 ̇ } (f : X → Y)
                     → is-surjection f → is-Π-compact X → is-Π-compact Y
-Proposition-4-14-1' = codomain-of-surjection-is-Π-compact
+Proposition-4-15-1' = codomain-of-surjection-is-Π-compact
 
 -- prop:weakly-compact-closure (2), item:weak-compact-sigma
-Proposition-4-14-2 : {X : 𝓤 ̇ } {Y : X → 𝓥 ̇ }
+Proposition-4-15-2 : {X : 𝓤 ̇ } {Y : X → 𝓥 ̇ }
                    → is-Π-compact X
                    → ((x : X) → is-Π-compact (Y x))
                    → is-Π-compact (Σ Y)
-Proposition-4-14-2 = Π-compact-closed-under-Σ
+Proposition-4-15-2 = Π-compact-closed-under-Σ
 
 -- prop:weakly-compact-closure (3), item:weak-compact-subtype
-Proposition-4-14-3 : {X : 𝓤 ̇ } (A : X → 𝟚)
+Proposition-4-15-3 : {X : 𝓤 ̇ } (A : X → 𝟚)
                    → is-∃-compact X → is-∃-compact (Σ x ꞉ X , A x ＝ ₀)
-Proposition-4-14-3 = detachable-subset-∃-compact
+Proposition-4-15-3 = detachable-subset-∃-compact
 
-Proposition-4-14-3' : {X : 𝓤 ̇ } (A : X → 𝟚)
+Proposition-4-15-3' : {X : 𝓤 ̇ } (A : X → 𝟚)
                     → is-Π-compact X → is-Π-compact (Σ x ꞉ X , A x ＝ ₁)
-Proposition-4-14-3' = complemented-subtype-is-Π-compact
+Proposition-4-15-3' = complemented-subtype-is-Π-compact
 
 -- prop:weakly-compact-props (1), item:exists-compact-prop-decidable
-Proposition-4-15-1 : (X : 𝓤 ̇ ) → is-prop X → is-∃-compact X → is-decidable X
-Proposition-4-15-1 = ∃-compact-propositions-are-decidable
+Proposition-4-16-1 : (X : 𝓤 ̇ ) → is-prop X → is-∃-compact X → is-decidable X
+Proposition-4-16-1 = ∃-compact-propositions-are-decidable
 
-Proposition-4-15-1' : (X : 𝓤 ̇ ) → is-prop X → is-decidable X → is-∃-compact X
-Proposition-4-15-1' = decidable-propositions-are-∃-compact
+Proposition-4-16-1' : (X : 𝓤 ̇ ) → is-prop X → is-decidable X → is-∃-compact X
+Proposition-4-16-1' = decidable-propositions-are-∃-compact
 
 -- prop:weakly-compact-props (2), item:exists-compact-support
-Proposition-4-15-2 : {X : 𝓤 ̇ } → is-∃-compact X → is-decidable ∥ X ∥
-Proposition-4-15-2 = ∃-compact-types-have-decidable-support
+Proposition-4-16-2 : {X : 𝓤 ̇ } → is-∃-compact X → is-decidable ∥ X ∥
+Proposition-4-16-2 = ∃-compact-types-have-decidable-support
 
 -- prop:weakly-compact-props (3), item:non-empty-exists-compact
-Proposition-4-15-3 : {X : 𝓤 ̇ } → is-∃-compact X → ¬¬ X → ∥ X ∥
-Proposition-4-15-3 = ∃-compact-non-empty-types-are-inhabited
+Proposition-4-16-3 : {X : 𝓤 ̇ } → is-∃-compact X → ¬¬ X → ∥ X ∥
+Proposition-4-16-3 = ∃-compact-non-empty-types-are-inhabited
 
 -- prop:weakly-compact-props (4), item:pi-compact-negation
-Proposition-4-15-4 : (X : 𝓤 ̇ ) → is-Π-compact X → is-decidable (¬ X)
-Proposition-4-15-4 = negations-of-Π-compact-types-are-decidable
+Proposition-4-16-4 : (X : 𝓤 ̇ ) → is-Π-compact X → is-decidable (¬ X)
+Proposition-4-16-4 = negations-of-Π-compact-types-are-decidable
 
 -- prop:exists-compact-pt, item:truncated-universal-witness
-Proposition-4-16 : 𝓤 ̇ → 𝓤 ̇
-Proposition-4-16 = is-∃-compact∙
+Proposition-4-17 : 𝓤 ̇ → 𝓤 ̇
+Proposition-4-17 = is-∃-compact∙
 
 -- prop:exists-compact-pt, item:exists-compact-inhabited against
 -- item:truncated-universal-witness
-Proposition-4-16-12 : {X : 𝓤 ̇ } → is-∃-compact∙ X → ∥ X ∥ × is-∃-compact X
-Proposition-4-16-12 = ∃-compact∙-types-are-inhabited-and-compact
+Proposition-4-17-12 : {X : 𝓤 ̇ } → is-∃-compact∙ X → ∥ X ∥ × is-∃-compact X
+Proposition-4-17-12 = ∃-compact∙-types-are-inhabited-and-compact
 
-Proposition-4-16-21 : {X : 𝓤 ̇ } → ∥ X ∥ × is-∃-compact X → is-∃-compact∙ X
-Proposition-4-16-21 = inhabited-and-compact-types-are-∃-compact∙
+Proposition-4-17-21 : {X : 𝓤 ̇ } → ∥ X ∥ × is-∃-compact X → is-∃-compact∙ X
+Proposition-4-17-21 = inhabited-and-compact-types-are-∃-compact∙
 
 -- prop:exists-compact-pt, ∃-compact is being ∃-compact pointed or empty
-Proposition-4-16-empty : {X : 𝓤 ̇ }
+Proposition-4-17-empty : {X : 𝓤 ̇ }
                        → is-∃-compact X → is-∃-compact∙ X + is-empty X
-Proposition-4-16-empty = ∃-compact-types-are-∃-compact∙-or-empty
+Proposition-4-17-empty = ∃-compact-types-are-∃-compact∙-or-empty
 
-Proposition-4-16-empty' : {X : 𝓤 ̇ }
+Proposition-4-17-empty' : {X : 𝓤 ̇ }
                         → is-∃-compact∙ X + is-empty X → is-∃-compact X
-Proposition-4-16-empty' = ∃-compact∙-or-empty-types-are-∃-compact
+Proposition-4-17-empty' = ∃-compact∙-or-empty-types-are-∃-compact
 
 -- prop:pi-compact-infs
-Proposition-4-17 : {X : 𝓤 ̇ } → is-Π-compact X → has-infs X
-Proposition-4-17 = Π-compact-has-infs
+Proposition-4-18 : {X : 𝓤 ̇ } → is-Π-compact X → has-infs X
+Proposition-4-18 = Π-compact-has-infs
 
 -- prop:pi-compact-infs, the converse
-Proposition-4-17' : {X : 𝓤 ̇ } → has-infs X → is-Π-compact X
-Proposition-4-17' = has-infs-Π-compact
+Proposition-4-18' : {X : 𝓤 ̇ } → has-infs X → is-Π-compact X
+Proposition-4-18' = has-infs-Π-compact
 
 -- claim right-adjoint-characterization
 Prose-right-adjoint-characterization
@@ -1164,179 +1389,202 @@ Prose-right-adjoint-characterization'
 Prose-right-adjoint-characterization' = Π-compact-iff-Κ-has-right-adjoint
 
 -- prop:clopen-projections
-Proposition-4-18 : {X : 𝓤 ̇ } {Y : 𝓥 ̇ } → (X → Y) → 𝓤 ⊔ 𝓥 ̇
-Proposition-4-18 = is-clopen-map
+Proposition-4-19 : {X : 𝓤 ̇ } {Y : 𝓥 ̇ } → (X → Y) → 𝓤 ⊔ 𝓥 ̇
+Proposition-4-19 = is-clopen-map
 
 -- prop:clopen-projections, the two directions
-Proposition-4-18-clopen
+Proposition-4-19-clopen
  : (X : 𝓤 ̇ )
  → is-∃-compact X
  → ({𝓥 : Universe} (A : 𝓥 ̇ ) → is-clopen-map (fst A X))
-Proposition-4-18-clopen = ∃-compact-clopen-projections
+Proposition-4-19-clopen = ∃-compact-clopen-projections
 
-Proposition-4-18-clopen'
+Proposition-4-19-clopen'
  : (X : 𝓤 ̇ )
  → ({𝓥 : Universe} (A : 𝓥 ̇ ) → is-clopen-map (fst A X))
  → is-∃-compact X
-Proposition-4-18-clopen' {𝓤} = clopen-projections-∃-compact {𝓤} {𝓤₀}
+Proposition-4-19-clopen' {𝓤} = clopen-projections-∃-compact {𝓤} {𝓤₀}
 
 -- lem:sigma-isolated
-Lemma-4-19 : {X : 𝓤 ̇ } {Y : X → 𝓥 ̇ } {x : X} {y : Y x}
+Lemma-4-20 : {X : 𝓤 ̇ } {Y : X → 𝓥 ̇ } {x : X} {y : Y x}
            → ((x : X) → is-Compact (Y x) {𝓤 ⊔ 𝓥})
            → is-isolated (x , y) → is-isolated x
-Lemma-4-19 = Σ-isolated-left
+Lemma-4-20 = Σ-isolated-left
 
 -- prop:compact-to-discrete (1), item:pi-compact-discrete-power
-Proposition-4-20-1 : {X : 𝓤 ̇ } {Y : X → 𝓥 ̇ }
+Proposition-4-21-1 : {X : 𝓤 ̇ } {Y : X → 𝓥 ̇ }
                    → is-Π-compact X
                    → ((x : X) → is-discrete (Y x))
                    → is-discrete ((x : X) → Y x)
-Proposition-4-20-1 = discrete-to-power-Compact-is-discrete' (fe _ _)
+Proposition-4-21-1 = discrete-to-power-Compact-is-discrete' (fe _ _)
                    ∘ Π-compact-types-are-Π-Compact
 
 -- prop:compact-to-discrete (2), item:compact-apart-or-equal
-Proposition-4-20-2 : {X : 𝓤 ̇ } {Y : X → 𝓥 ̇ }
+Proposition-4-21-2 : {X : 𝓤 ̇ } {Y : X → 𝓥 ̇ }
                    → is-compact X
                    → ((x : X) → is-discrete (Y x))
                    → (f g : (x : X) → Y x) → (f ♯ g) + (f ＝ g)
-Proposition-4-20-2 = apart-or-equal (fe _ _)
+Proposition-4-21-2 = apart-or-equal (fe _ _)
 
--- ex:cantor-discrete-converse
-Example-4-21 : WLPO → is-discrete (ℕ → 𝟚)
-Example-4-21 wlpo = discrete-to-power-Π-compact-is-discrete
-                    (WLPO-gives-Π-compact-ℕ wlpo) 𝟚-is-discrete
+-- ex:discrete-exponentials (1), item:NInf-exponentials-discrete
+Examples-4-22-1 : is-discrete (ℕ∞ → 𝟚)
+Examples-4-22-1 = ℕ∞→𝟚-is-discrete
+
+Examples-4-22-1' : is-discrete (ℕ∞ → ℕ)
+Examples-4-22-1' = ℕ∞→ℕ-is-discrete
+
+-- ex:discrete-exponentials (2), item:cantor-discrete-converse
+Examples-4-22-2 : WLPO → is-discrete (ℕ → 𝟚)
+Examples-4-22-2 wlpo = discrete-to-power-Π-compact-is-discrete
+                       (WLPO-gives-Π-compact-ℕ wlpo) 𝟚-is-discrete
 
 -- def:disconnected
-Definition-4-22 : 𝓤 ̇ → 𝓤 ̇
-Definition-4-22 = is-disconnected
+Definition-4-23 : 𝓤 ̇ → 𝓤 ̇
+Definition-4-23 = is-disconnected
 
 -- prop:discrete-exponential-gives-compact
-Proposition-4-23 : {X : 𝓤 ̇ } {Y : 𝓥 ̇ }
+Proposition-4-24 : {X : 𝓤 ̇ } {Y : 𝓥 ̇ }
                  → is-disconnected Y
                  → is-discrete (X → Y)
                  → is-Π-compact X
-Proposition-4-23 = discrete-power-of-disconnected-gives-compact-exponent
+Proposition-4-24 = discrete-power-of-disconnected-gives-compact-exponent
 
-Proposition-4-23' : {X : 𝓤 ̇ } → is-discrete (X → 𝟚) → is-Π-compact X
-Proposition-4-23' = power-of-two-discrete-gives-compact-exponent
+Proposition-4-24' : {X : 𝓤 ̇ } → is-discrete (X → 𝟚) → is-Π-compact X
+Proposition-4-24' = power-of-two-discrete-gives-compact-exponent
 
 -- prop:tot-sep-compact-exponential (1), item:tscd-disconnected
-Proposition-4-24-1 : {X : 𝓤 ̇ } {Y : 𝓥 ̇ }
+Proposition-4-25-1 : {X : 𝓤 ̇ } {Y : 𝓥 ̇ }
                    → is-totally-separated X
                    → is-disconnected Y
                    → is-Π-compact (X → Y)
                    → is-discrete X
-Proposition-4-24-1 = tscd₀
+Proposition-4-25-1 = tscd₀
 
-Proposition-4-24-1' : {X : 𝓤 ̇ }
+Proposition-4-25-1' : {X : 𝓤 ̇ }
                     → is-totally-separated X
                     → is-Π-compact (X → 𝟚)
                     → is-discrete X
-Proposition-4-24-1' = tscd
+Proposition-4-25-1' = tscd
 
 -- prop:tot-sep-compact-exponential (2), item:tscd-reflection
-Proposition-4-24-2 : {X : 𝓤 ̇ } {Y : 𝓥 ̇ }
+Proposition-4-25-2 : {X : 𝓤 ̇ } {Y : 𝓥 ̇ }
                    → is-disconnected Y
                    → is-Π-compact (X → Y)
                    → is-discrete (𝕋 X)
-Proposition-4-24-2 = tscd₁
+Proposition-4-25-2 = tscd₁
 
 -- ex:not-compact (1), item:simple-not-compact
-Examples-4-25-1 : {X : 𝓤₀ ̇ }
+Examples-4-26-1 : {X : 𝓤₀ ̇ }
                 → simple-type X → is-Π-compact X → is-Π-compact ℕ
-Examples-4-25-1 = stcwlpo
+Examples-4-26-1 = stcwlpo'
 
 -- ex:not-compact (2), item:NInf-power-not-compact
-Examples-4-25-2 : is-Π-compact (ℕ∞ → 𝟚) → WLPO
-Examples-4-25-2 = [ℕ∞→𝟚]-compact-implies-WLPO
+Examples-4-26-2 : is-Π-compact (ℕ∞ → 𝟚) → WLPO
+Examples-4-26-2 = [ℕ∞→𝟚]-compact-implies-WLPO
 
 -- thm:micro-tychonoff
-Theorem-4-26 : {X : 𝓤 ̇ } {Y : X → 𝓥 ̇ }
+Theorem-4-27 : {X : 𝓤 ̇ } {Y : X → 𝓥 ̇ }
              → is-prop X
              → ((x : X) → is-compact∙ (Y x))
              → is-compact∙ (Π Y)
-Theorem-4-26 = micro-tychonoff fe'
+Theorem-4-27 = micro-tychonoff fe'
 
 -- claim micro-tychonoff-constant-family
 Prose-micro-tychonoff-constant-family
  : {X : 𝓤 ̇ } {Y : 𝓥 ̇ }
  → is-prop X
- → is-compact∙ Y
+ → (X → is-compact∙ Y)
  → is-compact∙ (X → Y)
 Prose-micro-tychonoff-constant-family i c
- = micro-tychonoff fe' i (λ _ → c)
+ = micro-tychonoff fe' i c
 
 -- ex:LPO-to-N
-Example-4-27 : is-compact∙ (LPO → ℕ)
-Example-4-27 = [LPO→ℕ]-is-compact∙ fe₀
+Example-4-28 : is-compact∙ (LPO → ℕ)
+Example-4-28 = [LPO→ℕ]-is-compact∙ fe₀
 
 -- rem:micro-tychonoff (2), item:pointedness-essential
-Remark-4-28-2 : ((X : 𝓤 ̇ ) (Y : X → 𝓥 ̇ )
+Remark-4-29-2 : ((X : 𝓤 ̇ ) (Y : X → 𝓥 ̇ )
                   → is-prop X
                   → ((x : X) → is-compact (Y x))
                   → is-compact (Π Y))
               → WEM 𝓤
-Remark-4-28-2 = compact-micro-tychonoff-gives-WEM
+Remark-4-29-2 = compact-micro-tychonoff-gives-WEM
 
 -- cor:subfinite-tychonoff
-Corollary-4-29 : {X : 𝓤 ̇ } {Y : X → 𝓥 ̇ }
+Corollary-4-30 : {X : 𝓤 ̇ } {Y : X → 𝓥 ̇ }
                → (n : ℕ)
                → X ↪ Fin n
                → ((x : X) → is-compact∙ (Y x))
                → is-compact∙ (Π Y)
-Corollary-4-29 = subfinite-tychonoff fe' fe'
+Corollary-4-30 = subfinite-tychonoff fe' fe'
 
 -- def:extension
-Definition-4-30 : {X : 𝓤 ̇ } {Y : 𝓥 ̇ }
+Definition-4-31 : {X : 𝓤 ̇ } {Y : 𝓥 ̇ }
                 → (X → 𝓦 ̇ ) → (X → Y) → (Y → 𝓤 ⊔ 𝓥 ⊔ 𝓦 ̇ )
-Definition-4-30 = Π-extension
+Definition-4-31 = Π-extension
 
 -- lem:extension-property (1), item:ext-restricts
-Lemma-4-31-1 : {X : 𝓤 ̇ } {Y : 𝓥 ̇ } (f : X → 𝓦 ̇ ) (j : X → Y)
+Lemma-4-32-1 : {X : 𝓤 ̇ } {Y : 𝓥 ̇ } (f : X → 𝓦 ̇ ) (j : X → Y)
                    → is-embedding j
                    → (x : X) → Π-extension f j (j x) ≃ f x
-Lemma-4-31-1 = Π-extension-property
+Lemma-4-32-1 = Π-extension-property
 
 -- lem:extension-property (2), item:ext-off-image
-Lemma-4-31-2 : {X : 𝓤 ̇ } {Y : 𝓥 ̇ } (f : X → 𝓦 ̇ ) (j : X → Y) (y : Y)
+Lemma-4-32-2 : {X : 𝓤 ̇ } {Y : 𝓥 ̇ } (f : X → 𝓦 ̇ ) (j : X → Y) (y : Y)
                    → ((x : X) → j x ≠ y)
                    → Π-extension f j y ≃ 𝟙 {𝓣}
-Lemma-4-31-2 f j = Π-extension-out-of-range f j
+Lemma-4-32-2 f j = Π-extension-out-of-range f j
 
 -- thm:extended-sum-compact
-Theorem-4-32 : {X : 𝓤 ̇ } {K : 𝓥 ̇ } {Y : X → 𝓦 ̇ } (j : X → K)
+Theorem-4-33 : {X : 𝓤 ̇ } {K : 𝓥 ̇ } {Y : X → 𝓦 ̇ } (j : X → K)
              → is-embedding j
              → ((x : X) → is-compact∙ (Y x))
              → is-compact∙ K
              → is-compact∙ (Σ (Y / j))
-Theorem-4-32 = extended-sum-compact∙
+Theorem-4-33 = extended-sum-compact∙
 
 -- lem:extension-tot-sep
-Lemma-4-34 : {X : 𝓤 ̇ } {A : 𝓥 ̇ } (j : X → A) (Y : X → 𝓦 ̇ )
+Lemma-4-35 : {X : 𝓤 ̇ } {A : 𝓥 ̇ } (j : X → A) (Y : X → 𝓦 ̇ )
                  → ((x : X) → is-totally-separated (Y x))
                  → (a : A) → is-totally-separated ((Y / j) a)
-Lemma-4-34 = /-is-totally-separated fe
+Lemma-4-35 = /-is-totally-separated fe
 
 -- lem:extension-retract (1), item:ext-retract-fiber
-Lemma-4-35-1 : {X : 𝓤 ̇ } {K : 𝓥 ̇ } (Y Z : X → 𝓦 ̇ ) (j : X → K)
+Lemma-4-36-1 : {X : 𝓤 ̇ } {K : 𝓥 ̇ } (Y Z : X → 𝓦 ̇ ) (j : X → K)
              → ((x : X) → retract (Y x) of (Z x))
              → (k : K) → retract ((Y / j) k) of ((Z / j) k)
-Lemma-4-35-1 = retract-extension
+Lemma-4-36-1 = retract-extension
 
 -- lem:extension-retract (2), item:ext-retract-sum
-Lemma-4-35-2 : {X : 𝓤 ̇ } {K : 𝓥 ̇ } (Y Z : X → 𝓦 ̇ ) (j : X → K)
+Lemma-4-36-2 : {X : 𝓤 ̇ } {K : 𝓥 ̇ } (Y Z : X → 𝓦 ̇ ) (j : X → K)
              → ((x : X) → retract (Y x) of (Z x))
              → retract (Σ (Y / j)) of (Σ (Z / j))
-Lemma-4-35-2 Y₀ Y₁ j ρ = Σ-retract (Y₀ / j) (Y₁ / j)
+Lemma-4-36-2 Y₀ Y₁ j ρ = Σ-retract (Y₀ / j) (Y₁ / j)
                           (retract-extension Y₀ Y₁ j ρ)
 
 -- lem:delayed-sequences (1), item:delayed-sequences-1
-Lemma-4-36-1 : Σ¹ (λ (_ : ℕ) → Cantor) ＝ (Σ u ꞉ ℕ∞ , (is-finite u → Cantor))
-Lemma-4-36-1 = refl
+Lemma-4-37-1 : Σ¹ (λ (_ : ℕ) → Cantor) ＝ (Σ u ꞉ ℕ∞ , (is-finite u → Cantor))
+Lemma-4-37-1 = refl
 
 -- lem:delayed-sequences (2), item:delayed-sequences-2
-Lemma-4-36-2 : 𝔻 Cantor ≃ Cantor
-Lemma-4-36-2 = 𝔻-Cantor-≃-Cantor
+Lemma-4-37-2 : 𝔻 Cantor ≃ Cantor
+Lemma-4-37-2 = 𝔻-Cantor-≃-Cantor
+
+-- rem:delay-monad, the Cantor type is the final 𝔻-coalgebra
+Remark-4-38 : {X : 𝓤 ̇ } (c : X → 𝔻 X) → ∃! (is-Cantor-𝔻-coalgebra-map c)
+Remark-4-38 = Cantor-is-final-𝔻-coalgebra
+
+-- rem:delay-monad, 𝔻 X is the final coalgebra of the functor X + (-)
+Remark-4-38' : {X : 𝓤 ̇ } {Y : 𝓥 ̇ } (k : Y → X + Y)
+             → ∃! (is-𝔻-coalgebra-map k)
+Remark-4-38' = 𝔻-is-final-coalgebra
+
+-- ex:bounded-decreasing-sequences
+Example-4-39 : (k : ℕ) → is-compact∙ (𝔹 k)
+Example-4-39 = 𝔹-is-compact∙
+
+Example-4-39' : (k : ℕ) → is-totally-separated (𝔹 k)
+Example-4-39' = 𝔹-is-totally-separated
 
 \end{code}
 
@@ -1413,6 +1661,10 @@ Prose-ordinal-of-ordinals-is-set {𝓤} = underlying-type-is-set fe (OO 𝓤)
 Prose-ordinal-of-ordinals-↓-preserves-order
  : (α : Ordinal 𝓤) (a b : ⟨ α ⟩) → a ≺⟨ α ⟩ b → (α ↓ a) ⊲ (α ↓ b)
 Prose-ordinal-of-ordinals-↓-preserves-order = ↓-preserves-order
+
+Prose-ordinal-of-ordinals-↓-lc
+ : (α : Ordinal 𝓤) (a b : ⟨ α ⟩) → α ↓ a ＝ α ↓ b → a ＝ b
+Prose-ordinal-of-ordinals-↓-lc = ↓-lc
 
 -- claim ordinal-comparisons
 Prose-ordinal-comparisons : Ordinal 𝓤 → Ordinal 𝓥 → 𝓤 ⊔ 𝓥 ̇
@@ -1549,23 +1801,97 @@ Definition-5-13 : Ordinal 𝓤 → Ordinal 𝓥 → Ordinal (𝓤 ⊔ 𝓥)
 Definition-5-13 = _×ₒ_
 
 -- lem:sum-map-order (1), item:sum-map-order-preserving
-Lemma-5-14-1 : (τ υ : Ordᵀ) (A : ⟨ τ ⟩ → Ordᵀ) (B : ⟨ υ ⟩ → Ordᵀ)
-               (f : ⟨ τ ⟩ → ⟨ υ ⟩)
-               (g : (x : ⟨ τ ⟩) → ⟨ A x ⟩ → ⟨ B (f x) ⟩)
-             → is-order-preserving τ υ f
-             → ((x : ⟨ τ ⟩) → is-order-preserving (A x) (B (f x)) (g x))
-             → is-order-preserving (∑ τ A) (∑ υ B) (pair-fun f g)
-Lemma-5-14-1 = pair-fun-is-order-preserving
+Lemma-5-14-1 : (τ τ' : Ordinal 𝓤)
+               (υ : ⟨ τ ⟩ → Ordinal 𝓤) (υ' : ⟨ τ' ⟩ → Ordinal 𝓤)
+               (f : ⟨ τ ⟩ → ⟨ τ' ⟩)
+               (g : (x : ⟨ τ ⟩) → ⟨ υ x ⟩ → ⟨ υ' (f x) ⟩)
+             → ((x y : ⟨ τ ⟩) → x ≺⟨ τ ⟩ y → f x ≺⟨ τ' ⟩ f y)
+             → ((x : ⟨ τ ⟩) (a b : ⟨ υ x ⟩)
+                   → a ≺⟨ υ x ⟩ b → g x a ≺⟨ υ' (f x) ⟩ g x b)
+             → (z w : Σ x ꞉ ⟨ τ ⟩ , ⟨ υ x ⟩)
+             → slex-order (underlying-order τ)
+                          (λ {x} → underlying-order (υ x)) z w
+             → slex-order (underlying-order τ')
+                          (λ {x} → underlying-order (υ' x))
+                          (pair-fun f g z) (pair-fun f g w)
+Lemma-5-14-1 τ τ' υ υ' f g φ γ = h
+ where
+  h : (z w : Σ x ꞉ ⟨ τ ⟩ , ⟨ υ x ⟩)
+    → slex-order (underlying-order τ) (λ {x} → underlying-order (υ x)) z w
+    → slex-order (underlying-order τ') (λ {x} → underlying-order (υ' x))
+                 (pair-fun f g z) (pair-fun f g w)
+  h (x , a) (y , b) (inl l)          = inl (φ x y l)
+  h (x , a) (x , b) (inr (refl , l)) = inr (refl , γ x a b l)
+
+Lemma-5-14-1-topped
+ : (τ υ : Ordᵀ) (A : ⟨ τ ⟩ → Ordᵀ) (B : ⟨ υ ⟩ → Ordᵀ)
+   (f : ⟨ τ ⟩ → ⟨ υ ⟩)
+   (g : (x : ⟨ τ ⟩) → ⟨ A x ⟩ → ⟨ B (f x) ⟩)
+ → is-order-preserving τ υ f
+ → ((x : ⟨ τ ⟩) → is-order-preserving (A x) (B (f x)) (g x))
+ → is-order-preserving (∑ τ A) (∑ υ B) (pair-fun f g)
+Lemma-5-14-1-topped = pair-fun-is-order-preserving
 
 -- lem:sum-map-order (2), item:sum-map-order-reflecting
-Lemma-5-14-2 : (τ υ : Ordᵀ) (A : ⟨ τ ⟩ → Ordᵀ) (B : ⟨ υ ⟩ → Ordᵀ)
-               (f : ⟨ τ ⟩ → ⟨ υ ⟩)
-               (g : (x : ⟨ τ ⟩) → ⟨ A x ⟩ → ⟨ B (f x) ⟩)
-             → is-order-reflecting τ υ f
+Lemma-5-14-2 : (τ τ' : Ordinal 𝓤)
+               (υ : ⟨ τ ⟩ → Ordinal 𝓤) (υ' : ⟨ τ' ⟩ → Ordinal 𝓤)
+               (f : ⟨ τ ⟩ → ⟨ τ' ⟩)
+               (g : (x : ⟨ τ ⟩) → ⟨ υ x ⟩ → ⟨ υ' (f x) ⟩)
+             → ((x y : ⟨ τ ⟩) → f x ≺⟨ τ' ⟩ f y → x ≺⟨ τ ⟩ y)
              → is-embedding f
-             → ((x : ⟨ τ ⟩) → is-order-reflecting (A x) (B (f x)) (g x))
-             → is-order-reflecting (∑ τ A) (∑ υ B) (pair-fun f g)
-Lemma-5-14-2 = pair-fun-is-order-reflecting
+             → ((x : ⟨ τ ⟩) (a b : ⟨ υ x ⟩)
+                   → g x a ≺⟨ υ' (f x) ⟩ g x b → a ≺⟨ υ x ⟩ b)
+             → (z w : Σ x ꞉ ⟨ τ ⟩ , ⟨ υ x ⟩)
+             → slex-order (underlying-order τ')
+                          (λ {x} → underlying-order (υ' x))
+                          (pair-fun f g z) (pair-fun f g w)
+             → slex-order (underlying-order τ)
+                          (λ {x} → underlying-order (υ x)) z w
+Lemma-5-14-2 τ τ' υ υ' f g φ e γ = m
+ where
+  m : (z w : Σ x ꞉ ⟨ τ ⟩ , ⟨ υ x ⟩)
+    → slex-order (underlying-order τ') (λ {x} → underlying-order (υ' x))
+                 (pair-fun f g z) (pair-fun f g w)
+    → slex-order (underlying-order τ) (λ {x} → underlying-order (υ x)) z w
+  m (x , a) (y , b) (inl l)       = inl (φ x y l)
+  m (x , a) (y , b) (inr (r , l)) = inr (c r , h (c r) k)
+   where
+    e' : is-equiv (ap f)
+    e' = embedding-gives-embedding' f e x y
+
+    c : f x ＝ f y → x ＝ y
+    c = inverse (ap f) e'
+
+    η : (q : f x ＝ f y) → ap f (c q) ＝ q
+    η = retract-condition (ap f , equivs-have-sections (ap f) e')
+
+    i : transport (λ - → ⟨ υ' (f -) ⟩) (c r) (g x a)
+      ＝ transport (λ - → ⟨ υ' - ⟩) (ap f (c r)) (g x a)
+    i = transport-ap (λ - → ⟨ υ' - ⟩) f (c r)
+
+    j : transport (λ - → ⟨ υ' - ⟩) (ap f (c r)) (g x a) ≺⟨ υ' (f y) ⟩ g y b
+    j = transport⁻¹
+         (λ - → transport (λ - → ⟨ υ' - ⟩) - (g x a) ≺⟨ υ' (f y) ⟩ g y b)
+         (η r)
+         l
+
+    k : transport (λ - → ⟨ υ' (f -) ⟩) (c r) (g x a) ≺⟨ υ' (f y) ⟩ g y b
+    k = transport⁻¹ (λ - → - ≺⟨ υ' (f y) ⟩ g y b) i j
+
+    h : {x y : ⟨ τ ⟩} (s : x ＝ y) {a : ⟨ υ x ⟩} {b : ⟨ υ y ⟩}
+      → transport (λ - → ⟨ υ' (f -) ⟩) s (g x a) ≺⟨ υ' (f y) ⟩ g y b
+      → transport (λ - → ⟨ υ - ⟩) s a ≺⟨ υ y ⟩ b
+    h {x} refl {a} {b} = γ x a b
+
+Lemma-5-14-2-topped
+ : (τ υ : Ordᵀ) (A : ⟨ τ ⟩ → Ordᵀ) (B : ⟨ υ ⟩ → Ordᵀ)
+   (f : ⟨ τ ⟩ → ⟨ υ ⟩)
+   (g : (x : ⟨ τ ⟩) → ⟨ A x ⟩ → ⟨ B (f x) ⟩)
+ → is-order-reflecting τ υ f
+ → is-embedding f
+ → ((x : ⟨ τ ⟩) → is-order-reflecting (A x) (B (f x)) (g x))
+ → is-order-reflecting (∑ τ A) (∑ υ B) (pair-fun f g)
+Lemma-5-14-2-topped = pair-fun-is-order-reflecting
 
 -- rem:lex-not-extensional
 Remark-5-15 : is-extensional _≺ˢ_ → EM 𝓤₀
@@ -1575,8 +1901,21 @@ Remark-5-15' : Extensionality-of-Ordinal-Indexed-Sums 𝓤₁ → EM 𝓤₀
 Remark-5-15' = extensionality-of-ordinal-indexed-sums-gives-EM (pe 𝓤₀)
 
 -- lem:trichotomous-sum
-Lemma-5-16 : (τ : Ordinal₃ 𝓤) → (⟨ τ ⟩ → Ordinal₃ 𝓤) → Ordinal₃ 𝓤
-Lemma-5-16 = ∑³
+Lemma-5-16 : (τ : Ordinal₃ 𝓤) (υ : ⟨ τ ⟩ → Ordinal 𝓤)
+           → is-well-order (sum.order (underlying-order τ)
+                                      (λ {x} → underlying-order (υ x)))
+Lemma-5-16 (α , t) υ =
+ sum-cotransitive.well-order fe
+  (underlying-order α)
+  (λ {x} → underlying-order (υ x))
+  (tricho-gives-cotrans (underlying-order α) (Transitivity α) t)
+  (is-well-ordered α)
+  (λ x → is-well-ordered (υ x))
+
+Lemma-5-16-trichotomous : (τ : Ordinal₃ 𝓤)
+                        → (⟨ τ ⟩ → Ordinal₃ 𝓤)
+                        → Ordinal₃ 𝓤
+Lemma-5-16-trichotomous = ∑³
 
 -- def:topped
 Definition-5-17 : (𝓤 : Universe) → 𝓤 ⁺ ̇
@@ -1592,12 +1931,22 @@ Example-5-18-ordinal = ℕ∞ₒ
 Example-5-18-topped : Ordinalᵀ 𝓤₀
 Example-5-18-topped = ℕ∞ᵒ
 
+Example-5-18-top : (u : ℕ∞) → ¬ (∞ ≺ℕ∞ u)
+Example-5-18-top = ∞-top
+
+Example-5-18-largest : (u : ℕ∞) → u ≼ℕ∞ ∞
+Example-5-18-largest = ∞-largest
+
 -- claim topped-arithmetic
 Prose-topped-arithmetic : Ordinalᵀ 𝓤 → Ordinalᵀ 𝓤 → Ordinalᵀ 𝓤
 Prose-topped-arithmetic = _+ᵒ_
 
 Prose-topped-arithmetic' : Ordinalᵀ 𝓤 → Ordinalᵀ 𝓤 → Ordinalᵀ 𝓤
 Prose-topped-arithmetic' = _×ᵒ_
+
+Prose-topped-arithmetic'' : (τ₀ τ₁ : Ordinalᵀ 𝓤)
+                          → [ τ₀ +ᵒ τ₁ ] ＝ ([ τ₀ ] +ₒ [ τ₁ ])
+Prose-topped-arithmetic'' = alternative-plus
 
 -- claim trichotomous-arithmetic
 Prose-trichotomous-arithmetic : Ordinal₃ 𝓤 → Ordinal₃ 𝓤 → Ordinal₃ 𝓤
@@ -1623,53 +1972,40 @@ Labels: Lemma 5.19 = lem:topped-sum.
 Lemma-5-19 : (τ : Ordinalᵀ 𝓤) → (⟨ τ ⟩ → Ordinalᵀ 𝓤) → Ordinalᵀ 𝓤
 Lemma-5-19 = ∑
 
--- lem:sum-compact
-Lemma-5-20 : (τ : Ordᵀ) (υ : ⟨ τ ⟩ → Ordᵀ)
-                 → is-compact∙ ⟨ τ ⟩
-                 → ((x : ⟨ τ ⟩) → is-compact∙ ⟨ υ x ⟩)
-                 → is-compact∙ ⟨ ∑ τ υ ⟩
-Lemma-5-20 = ∑-compact∙
+Lemma-5-19' : (α : Ordinal 𝓤) → (⟨ α ⟩ → Ordinalᵀ 𝓤) → Ordinal 𝓤
+Lemma-5-19' = ∑ₒ
 
 -- lem:ordinal-extension
-Lemma-5-21 : {X : 𝓤 ̇ } {A : 𝓥 ̇ }
+Lemma-5-20 : {X : 𝓤 ̇ } {A : 𝓥 ̇ }
            → (X → Ordinal 𝓦)
            → (X ↪ A)
            → (A → Ordinal (𝓤 ⊔ 𝓥 ⊔ 𝓦))
-Lemma-5-21 = _↗_
+Lemma-5-20 = _↗_
 
 -- lem:extension-top
-Lemma-5-22 : {X : 𝓤 ̇ } {A : 𝓥 ̇ }
+Lemma-5-21 : {X : 𝓤 ̇ } {A : 𝓥 ̇ }
            → (X → Ordinalᵀ 𝓦)
            → (X ↪ A)
            → (A → Ordinalᵀ (𝓤 ⊔ 𝓥 ⊔ 𝓦))
-Lemma-5-22 = _↗ᵀ_
+Lemma-5-21 = _↗ᵀ_
 
 -- lem:extension-restricts
-Lemma-5-23 : {X : 𝓤 ̇ } {A : 𝓥 ̇ }
+Lemma-5-22 : {X : 𝓤 ̇ } {A : 𝓥 ̇ }
              (α : X → Ordinal 𝓦)
              (𝓮@(j , _) : X ↪ A)
              (x : X)
            → (α ↗ 𝓮) (j x) ≃ₒ α x
-Lemma-5-23 = ↗-propertyₒ
+Lemma-5-22 = ↗-propertyₒ
 
 -- lem:extension-restricts, algebraic injectivity of the type of ordinals
-Lemma-5-23-ainjective : is-univalent (𝓤 ⊔ 𝓥)
+Lemma-5-22-ainjective : is-univalent (𝓤 ⊔ 𝓥)
                       → ainjective-type (Ordinal (𝓤 ⊔ 𝓥)) 𝓤 𝓥
-Lemma-5-23-ainjective = Ordinal-is-ainjective
+Lemma-5-22-ainjective = Ordinal-is-ainjective
 
 -- lem:extension-restricts, and of the type of totally separated ordinals
-Lemma-5-23-ainjective-TS : is-univalent (𝓤 ⊔ 𝓥)
+Lemma-5-22-ainjective-TS : is-univalent (𝓤 ⊔ 𝓥)
                          → ainjective-type (TSOrdinal (𝓤 ⊔ 𝓥)) 𝓤 𝓥
-Lemma-5-23-ainjective-TS = TSOrdinal-is-ainjective fe
-
--- lem:extension-totally-separated
-Lemma-5-24
- : {X : 𝓤 ̇ } {A : 𝓥 ̇ }
-   (α : X → Ordinal 𝓦)
-   (𝓮 : X ↪ A)
- → ((x : X) → is-totally-separated ⟨ α x ⟩)
- → (a : A) → is-totally-separated ⟨ (α ↗ 𝓮) a ⟩
-Lemma-5-24 = ↗-is-totally-separated fe
+Lemma-5-22-ainjective-TS = TSOrdinal-is-ainjective fe
 
 -- claim ordinals-are-ainjective
 Prose-ordinals-are-ainjective : ainjective-type (Ordinal (𝓤 ⊔ 𝓥)) 𝓤 𝓥
@@ -1683,117 +2019,117 @@ Prose-ordinals-are-ainjective'' : (α β : Ordinal 𝓤) → α ≃ₒ β → α
 Prose-ordinals-are-ainjective'' {𝓤} = eqtoidₒ (ua 𝓤) fe'
 
 -- def:extended-and-successor-sum (1), item:extended-sum
-Definition-5-25-1 : (ℕ → Ordᵀ) → Ordᵀ
-Definition-5-25-1 = ∑¹
+Definition-5-23-1 : (ℕ → Ordᵀ) → Ordᵀ
+Definition-5-23-1 = ∑¹
 
-Definition-5-25-1-explicitly
+Definition-5-23-1-explicitly
  : (X : ℕ → 𝓤 ̇ )
  → Σ¹ X ＝ (Σ u ꞉ ℕ∞ , ((φ : is-finite u) → X (size φ)))
-Definition-5-25-1-explicitly = Σ¹-explicitly
+Definition-5-23-1-explicitly = Σ¹-explicitly
 
-Definition-5-25-1-compact∙ : (X : ℕ → 𝓤 ̇ )
+Definition-5-23-1-compact∙ : (X : ℕ → 𝓤 ̇ )
                            → ((n : ℕ) → is-compact∙ (X n))
                            → is-compact∙ (Σ¹ X)
-Definition-5-25-1-compact∙ = Σ¹-compact∙
+Definition-5-23-1-compact∙ = Σ¹-compact∙
 
 -- def:extended-and-successor-sum (2), item:successor-sum
-Definition-5-25-2 : (ℕ → Ordᵀ) → Ordᵀ
-Definition-5-25-2 = ∑₁
+Definition-5-23-2 : (ℕ → Ordᵀ) → Ordᵀ
+Definition-5-23-2 = ∑₁
 
 -- lem:successor-sum, the underlying type of the successor sum and its top
-Lemma-5-26-shape : (X : ℕ → 𝓤 ̇ ) → Σ₁ X ≃ (Σ n ꞉ ℕ , X n) + 𝟙 {𝓤}
-Lemma-5-26-shape = Σ₁-explicitly
+Lemma-5-24-shape : (X : ℕ → 𝓤 ̇ ) → Σ₁ X ≃ (Σ n ꞉ ℕ , X n) + 𝟙 {𝓤}
+Lemma-5-24-shape = Σ₁-explicitly
 
-Lemma-5-26-shape-top : (τ : ℕ → Ordᵀ) → Σ₁-base (top (∑₁ τ)) ＝ inr ⋆
-Lemma-5-26-shape-top = ∑₁-top-is-over-inr
+Lemma-5-24-shape-top : (τ : ℕ → Ordᵀ) → Σ₁-base (top (∑₁ τ)) ＝ inr ⋆
+Lemma-5-24-shape-top = ∑₁-top-is-over-inr
 
 -- lem:successor-sum (1), item:successor-sum-is-successor
-Lemma-5-26-1 : (τ : ℕ → Ordᵀ) → [ ∑₁ τ ] ≃ₒ (∑ₒ ω τ +ₒ 𝟙ₒ)
-Lemma-5-26-1 = ∑₁-is-successorₒ
+Lemma-5-24-1 : (τ : ℕ → Ordᵀ) → [ ∑₁ τ ] ≃ₒ (∑ₒ ω τ +ₒ 𝟙ₒ)
+Lemma-5-24-1 = ∑₁-is-successorₒ
 
 -- lem:successor-sum (2), item:successor-sum-retract
-Lemma-5-26-2 : {X : ℕ → 𝓤 ̇ }
+Lemma-5-24-2 : {X : ℕ → 𝓤 ̇ }
              → ((n : ℕ) → retract (X n) of ℕ)
              → retract (Σ₁ X) of ℕ
-Lemma-5-26-2 = Σ₁-ℕ-retract
+Lemma-5-24-2 = Σ₁-ℕ-retract
 
-Lemma-5-26-2-discrete : (X : ℕ → 𝓤 ̇ )
+Lemma-5-24-2-discrete : (X : ℕ → 𝓤 ̇ )
                       → ((n : ℕ) → is-discrete (X n))
                       → is-discrete (Σ₁ X)
-Lemma-5-26-2-discrete = Σ₁-is-discrete
+Lemma-5-24-2-discrete = Σ₁-is-discrete
 
 -- def:sum-comparison
-Definition-5-27 : (X : ℕ → 𝓤 ̇ ) → Σ₁ X → Σ¹ X
-Definition-5-27 = Σ-up
+Definition-5-25 : (X : ℕ → 𝓤 ̇ ) → Σ₁ X → Σ¹ X
+Definition-5-25 = Σ-up
 
-Definition-5-27-ordinals : (τ : ℕ → Ordᵀ) → ⟨ ∑₁ τ ⟩ → ⟨ ∑¹ τ ⟩
-Definition-5-27-ordinals = ∑-up
+Definition-5-25-ordinals : (τ : ℕ → Ordᵀ) → ⟨ ∑₁ τ ⟩ → ⟨ ∑¹ τ ⟩
+Definition-5-25-ordinals = ∑-up
 
-Definition-5-27-lc : left-cancellable ι𝟙
-Definition-5-27-lc = ι𝟙-lc
+Definition-5-25-lc : left-cancellable ι𝟙
+Definition-5-25-lc = ι𝟙-lc
 
 -- lem:sum-comparison
-Lemma-5-28-embedding : (X : ℕ → 𝓤 ̇ ) → is-embedding (Σ-up X)
-Lemma-5-28-embedding = Σ-up-embedding
+Lemma-5-26-embedding : (X : ℕ → 𝓤 ̇ ) → is-embedding (Σ-up X)
+Lemma-5-26-embedding = Σ-up-embedding
 
-Lemma-5-28-dense : (X : ℕ → 𝓤 ̇ ) → is-dense (Σ-up X)
-Lemma-5-28-dense = Σ-up-dense
+Lemma-5-26-dense : (X : ℕ → 𝓤 ̇ ) → is-dense (Σ-up X)
+Lemma-5-26-dense = Σ-up-dense
 
-Lemma-5-28-order-preserving
+Lemma-5-26-order-preserving
  : (τ : ℕ → Ordᵀ) → is-order-preserving (∑₁ τ) (∑¹ τ) (∑-up τ)
-Lemma-5-28-order-preserving = ∑-up-is-order-preserving
+Lemma-5-26-order-preserving = ∑-up-is-order-preserving
 
-Lemma-5-28-order-reflecting
+Lemma-5-26-order-reflecting
  : (τ : ℕ → Ordᵀ) → is-order-reflecting (∑₁ τ) (∑¹ τ) (∑-up τ)
-Lemma-5-28-order-reflecting = ∑-up-is-order-reflecting
+Lemma-5-26-order-reflecting = ∑-up-is-order-reflecting
 
 -- thm:sup, the map σ
-Theorem-5-29 : {I : 𝓤 ̇ } (α : I → Ordinal 𝓤)
+Theorem-5-27 : {I : 𝓤 ̇ } (α : I → Ordinal 𝓤)
              → (Σ i ꞉ I , ⟨ α i ⟩) → Ordinal 𝓤
-Theorem-5-29 = sum-to-ordinals
+Theorem-5-27 = sum-to-ordinals
 
 -- thm:sup (1), item:sup-is-ordinal
-Theorem-5-29-1 : {I : 𝓤 ̇ } → (I → Ordinal 𝓤) → Ordinal 𝓤
-Theorem-5-29-1 = sup
+Theorem-5-27-1 : {I : 𝓤 ̇ } → (I → Ordinal 𝓤) → Ordinal 𝓤
+Theorem-5-27-1 = sup
 
 -- thm:sup (2), item:sup-surjection
-Theorem-5-29-2 : {I : 𝓤 ̇ } (α : I → Ordinal 𝓤)
+Theorem-5-27-2 : {I : 𝓤 ̇ } (α : I → Ordinal 𝓤)
                → is-surjection (sum-to-sup α)
-Theorem-5-29-2 = sum-to-sup-is-surjection
+Theorem-5-27-2 = sum-to-sup-is-surjection
 
 -- thm:sup (3), item:sup-lub
-Theorem-5-29-3 : {I : 𝓤 ̇ } (α : I → Ordinal 𝓤) (i : I) → α i ⊴ sup α
-Theorem-5-29-3 = sup-is-upper-bound
+Theorem-5-27-3 : {I : 𝓤 ̇ } (α : I → Ordinal 𝓤) (i : I) → α i ⊴ sup α
+Theorem-5-27-3 = sup-is-upper-bound
 
-Theorem-5-29-3' : {I : 𝓤 ̇ } (α : I → Ordinal 𝓤) (β : Ordinal 𝓤)
+Theorem-5-27-3' : {I : 𝓤 ̇ } (α : I → Ordinal 𝓤) (β : Ordinal 𝓤)
                 → ((i : I) → α i ⊴ β)
                 → sup α ⊴ β
-Theorem-5-29-3' = sup-is-lower-bound-of-upper-bounds
+Theorem-5-27-3' = sup-is-lower-bound-of-upper-bounds
 
-Theorem-5-29-3'' : {I : 𝓤 ̇ } (α : I → Ordinal 𝓤) (i : I) (x : ⟨ α i ⟩)
+Theorem-5-27-3'' : {I : 𝓤 ̇ } (α : I → Ordinal 𝓤) (i : I) (x : ⟨ α i ⟩)
                  → sup α ↓ [ α i , sup α ]⟨ sup-is-upper-bound α i ⟩ x
                  ＝ α i ↓ x
-Theorem-5-29-3'' = initial-segment-of-sup-at-component
+Theorem-5-27-3'' = initial-segment-of-sup-at-component
 
 -- cor:sup-compact
-Corollary-5-30 : {I : 𝓤 ̇ } {α : I → Ordinal 𝓤}
+Corollary-5-28 : {I : 𝓤 ̇ } {α : I → Ordinal 𝓤}
                → is-compact∙ I
                → ((i : I) → is-compact∙ ⟨ α i ⟩)
                → is-compact∙ ⟨ sup α ⟩
-Corollary-5-30 = sup-is-compact∙ sr
+Corollary-5-28 = sup-is-compact∙ sr
 
 -- thm:extended-sup-compact
-Theorem-5-31 : {X K : 𝓤 ̇ } (𝓮@(j , _) : X ↪ K) (α : X → Ordinal 𝓤)
+Theorem-5-29 : {X K : 𝓤 ̇ } (𝓮@(j , _) : X ↪ K) (α : X → Ordinal 𝓤)
              → is-compact∙ K
              → ((x : X) → is-compact∙ ⟨ α x ⟩)
              → is-compact∙ ⟨ sup (α ↗ 𝓮) ⟩
-Theorem-5-31 (j , j-is-embedding) α K-compact∙ α-compact∙ =
+Theorem-5-29 (j , j-is-embedding) α K-compact∙ α-compact∙ =
  sup-is-compact∙ sr K-compact∙
   (λ k → micro-tychonoff (fe _ _) (j-is-embedding k) (α-compact∙ ∘ pr₁))
 
 -- def:extended-supremum
-Definition-5-32 : (ℕ → Ordinal 𝓤₀) → Ordinal 𝓤₀
-Definition-5-32 α = sup (α ↗ embedding-ℕ-to-ℕ∞ fe₀)
+Definition-5-30 : (ℕ → Ordinal 𝓤₀) → Ordinal 𝓤₀
+Definition-5-30 α = sup (α ↗ embedding-ℕ-to-ℕ∞ fe₀)
 
 \end{code}
 
@@ -1860,9 +2196,13 @@ Definition-6-2 = ⟦_⟧-sup
 Proposition-6-3 : ((b : B) → is-compact ⟨ ⟦ b ⟧-sup ⟩) → LPO
 Proposition-6-3 = ⟦_⟧₀-compact-gives-LPO
 
--- prop:failure-trichotomy
-Proposition-6-4 : ((b : B) → is-trichotomous ⟦ b ⟧-sup) → LPO
-Proposition-6-4 = FTr.trichotomy-of-the-standard-interpretation-gives-LPO
+-- prop:failure-trichotomy (1), item:std-trichotomous-lpo
+Proposition-6-4-1 : ((b : B) → is-trichotomous ⟦ b ⟧-sup) → LPO
+Proposition-6-4-1 = FTr.trichotomy-of-the-standard-interpretation-gives-LPO
+
+-- prop:failure-trichotomy (2), item:std-discrete-wlpo
+Proposition-6-4-2 : ((b : B) → is-discrete ⟨ ⟦ b ⟧-sup ⟩) → WLPO
+Proposition-6-4-2 = FTr.discreteness-of-the-standard-interpretation-gives-WLPO
 
 \end{code}
 
@@ -1901,22 +2241,42 @@ Theorem-6-7-2 = ⟦_⟧₁-is-compact∙
 Theorem-6-7-2' : (b : B) → is-totally-separated ⟨ ⟦ b ⟧-Σ¹ ⟩
 Theorem-6-7-2' = ⟦_⟧₁-is-totally-separated
 
--- thm:four-interp-props (3), item:compact-interp
-Theorem-6-7-3 : (b : B) → is-compact∙ ⟨ ⟦ b ⟧-sup¹ ⟩
-Theorem-6-7-3 = ⟦_⟧₂-is-compact∙
+-- thm:four-interp-props (3), item:kappa-retract-cantor
+Theorem-6-7-3 : (b : B) → retract ⟨ ⟦ b ⟧-Σ' ⟩ of (ℕ → 𝟚)
+Theorem-6-7-3 = BDC.Κ-Cantor-retract
+
+-- thm:four-interp-props (4), item:compact-interp
+Theorem-6-7-4 : (b : B) → is-compact∙ ⟨ ⟦ b ⟧-sup¹ ⟩
+Theorem-6-7-4 = ⟦_⟧₂-is-compact∙
 
 -- claim trichotomous-interpretation-is-discrete
 Prose-trichotomous-interpretation-is-discrete
  : (b : B) → is-discrete ⟨ ⟦ b ⟧-Σ ⟩
 Prose-trichotomous-interpretation-is-discrete = ⟦_⟧₃-is-discrete
 
+-- rem:tot-sep-via-cantor
+Remark-6-8 : (X : ℕ → 𝓤 ̇ )
+            → ((n : ℕ) → is-totally-separated (X n))
+            → is-totally-separated (Σ¹ X)
+Remark-6-8 = Σ¹-is-totally-separated
+
+Remark-6-8' : (A : ℕ∞ → 𝓥 ̇ )
+             → ((u : ℕ∞) → is-totally-separated (A u))
+             → is-prop (A ∞)
+             → is-totally-separated (Σ A)
+Remark-6-8'
+ = Σ-indexed-by-ℕ∞-is-totally-separated-if-family-at-∞-is-prop fe₀
+
+Remark-6-8'' : (b : B) → is-totally-separated ⟨ ⟦ b ⟧-Σ' ⟩
+Remark-6-8'' = BDC.Κ-is-totally-separated
+
 -- prop:trich-compact-lpo
-Proposition-6-8 : ((b : B) → is-compact ⟨ ⟦ b ⟧-Σ ⟩) → LPO
-Proposition-6-8 = ⟦_⟧₃-compact-gives-LPO
+Proposition-6-9 : ((b : B) → is-compact ⟨ ⟦ b ⟧-Σ ⟩) → LPO
+Proposition-6-9 = ⟦_⟧₃-compact-gives-LPO
 
 -- prop:failure-tot-sep
-Proposition-6-9 : ((b : B) → is-totally-separated ⟨ ⟦ b ⟧-sup¹ ⟩) → ¬¬ WLPO
-Proposition-6-9
+Proposition-6-10 : ((b : B) → is-totally-separated ⟨ ⟦ b ⟧-sup¹ ⟩) → ¬¬ WLPO
+Proposition-6-10
  = FTS.total-separatedness-of-the-sup-of-extension-interpretation-gives-¬¬WLPO
 
 \end{code}
@@ -1925,22 +2285,22 @@ Examples 3.13(1) has no entry. That total separatedness is not closed
 under sums is the example of Examples 3.10(3), whose index type and
 fibers are totally separated by the two entries following
 Examples-3-10-3 above. That it is not closed under surjective images
-is Example 6.10 below.
+is Example 6.11 below.
 
 Labels: Examples 3.13(1) = ex:tot-sep(item:ts-not-sigma),
 Examples 3.10(3) = ex:tot-sep-failures(item:two-infinities-not-tot-sep),
-Example 6.10 = ex:tot-sep-counterexample.
+Example 6.11 = ex:tot-sep-counterexample.
 
 \begin{code}
 
 -- ex:tot-sep-counterexample
-Example-6-10 : Σ I ꞉ 𝓤₀ ̇ , Σ α ꞉ (I → Ordinal 𝓤₀) ,
+Example-6-11 : Σ I ꞉ 𝓤₀ ̇ , Σ α ꞉ (I → Ordinal 𝓤₀) ,
                is-compact∙ I
              × is-totally-separated I
              × ((i : I) → is-compact∙ ⟨ α i ⟩)
              × ((i : I) → is-totally-separated ⟨ α i ⟩)
              × (is-totally-separated ⟨ sup α ⟩ → ¬¬ WLPO)
-Example-6-10 = FTS.counterexample-to-total-separatedness
+Example-6-11 = FTS.counterexample-to-total-separatedness
 
 -- claim extension-is-partial-boolean
 Prose-extension-is-partial-boolean
@@ -1948,125 +2308,101 @@ Prose-extension-is-partial-boolean
 Prose-extension-is-partial-boolean u = refl
 
 -- def:sierpinski
-Definition-6-11 : 𝓤 ̇ → 𝓤 ̇
-Definition-6-11 = FTS.is-semidecidable
+Definition-6-12 : 𝓤 ̇ → 𝓤 ̇
+Definition-6-12 = FTS.is-semidecidable
 
-Definition-6-11-𝕊 : 𝓤₁ ̇
-Definition-6-11-𝕊 = FTS.𝕊
+Definition-6-12-𝕊 : 𝓤₁ ̇
+Definition-6-12-𝕊 = FTS.𝕊
 
-Definition-6-11-order : FTS.𝕊 → FTS.𝕊 → 𝓤₁ ̇
-Definition-6-11-order = FTS._≺ₛ_
+Definition-6-12-order : FTS.𝕊 → FTS.𝕊 → 𝓤₁ ̇
+Definition-6-12-order = FTS._≺ₛ_
 
-Definition-6-11-⊥ : FTS.𝕊
-Definition-6-11-⊥ = FTS.⊥ₛ
+Definition-6-12-⊥ : FTS.𝕊
+Definition-6-12-⊥ = FTS.⊥ₛ
 
-Definition-6-11-⊤ : FTS.𝕊
-Definition-6-11-⊤ = FTS.⊤ₛ
+Definition-6-12-⊤ : FTS.𝕊
+Definition-6-12-⊤ = FTS.⊤ₛ
 
-Definition-6-11-ordinal : Ordinal 𝓤₁
-Definition-6-11-ordinal = FTS.𝓢
+Definition-6-12-ordinal : Ordinal 𝓤₁
+Definition-6-12-ordinal = FTS.𝓢
 
 -- lem:sierpinski-ordinal
-Lemma-6-12-prop-valued : is-prop-valued FTS._≺ₛ_
-Lemma-6-12-prop-valued = FTS.≺ₛ-prop-valued
+Lemma-6-13-prop-valued : is-prop-valued FTS._≺ₛ_
+Lemma-6-13-prop-valued = FTS.≺ₛ-prop-valued
 
-Lemma-6-12-transitive : is-transitive FTS._≺ₛ_
-Lemma-6-12-transitive = FTS.≺ₛ-transitive
+Lemma-6-13-transitive : is-transitive FTS._≺ₛ_
+Lemma-6-13-transitive = FTS.≺ₛ-transitive
 
-Lemma-6-12-extensional : is-extensional FTS._≺ₛ_
-Lemma-6-12-extensional = FTS.≺ₛ-extensional
+Lemma-6-13-extensional : is-extensional FTS._≺ₛ_
+Lemma-6-13-extensional = FTS.≺ₛ-extensional
 
-Lemma-6-12-well-founded : is-well-founded FTS._≺ₛ_
-Lemma-6-12-well-founded = FTS.≺ₛ-well-founded
+Lemma-6-13-well-founded : is-well-founded FTS._≺ₛ_
+Lemma-6-13-well-founded = FTS.≺ₛ-well-founded
 
-Lemma-6-12-identity : {t t' : FTS.𝕊}
+Lemma-6-13-identity : {t t' : FTS.𝕊}
                     → (pr₁ t holds ↔ pr₁ t' holds)
                     → t ＝ t'
-Lemma-6-12-identity = FTS.to-𝕊-＝
+Lemma-6-13-identity = FTS.to-𝕊-＝
 
 -- lem:sup-is-sierpinski
-Lemma-6-13 : FTS.𝓼 ≃ₒ FTS.𝓢
-Lemma-6-13 = FTS.𝓼-is-𝓢
+Lemma-6-14 : FTS.𝓼 ≃ₒ FTS.𝓢
+Lemma-6-14 = FTS.𝓼-is-𝓢
 
-Lemma-6-13-small : is-small FTS.𝕊
-Lemma-6-13-small = FTS.𝕊-is-small
+Lemma-6-14-small : is-small FTS.𝕊
+Lemma-6-14-small = FTS.𝕊-is-small
 
 -- lem:sierpinski-separation
-Lemma-6-14 : (p : FTS.𝕊 → 𝟚) → p FTS.⊥ₛ ≠ p FTS.⊤ₛ → WLPO
-Lemma-6-14 = FTS.𝕊-separation-gives-WLPO
+Lemma-6-15 : (p : FTS.𝕊 → 𝟚) → p FTS.⊥ₛ ≠ p FTS.⊤ₛ → WLPO
+Lemma-6-15 = FTS.𝕊-separation-gives-WLPO
 
-Lemma-6-14' : is-totally-separated FTS.𝕊 → ¬¬ WLPO
-Lemma-6-14' = FTS.𝕊-totally-separated-gives-¬¬WLPO
+Lemma-6-15' : is-totally-separated FTS.𝕊 → ¬¬ WLPO
+Lemma-6-15' = FTS.𝕊-totally-separated-gives-¬¬WLPO
 
 -- thm:comparisons
-Theorem-6-15-₀₃ : Excluded-Middle → (b : B) → ⟦ b ⟧-sup ⊴ [ ⟦ b ⟧-Σ ]
-Theorem-6-15-₀₃ = comparison₀₃
+Theorem-6-16-₀₃ : Excluded-Middle → (b : B) → ⟦ b ⟧-sup ⊴ [ ⟦ b ⟧-Σ ]
+Theorem-6-16-₀₃ = comparison₀₃
 
-Theorem-6-15-₀₂ : EM 𝓤₁ → (b : B) → ⟦ b ⟧-sup ⊴ ⟦ b ⟧-sup¹
-Theorem-6-15-₀₂ = comparison₀₂
+Theorem-6-16-₀₂ : EM 𝓤₁ → (b : B) → ⟦ b ⟧-sup ⊴ ⟦ b ⟧-sup¹
+Theorem-6-16-₀₂ = comparison₀₂
 
-Theorem-6-15-₂₁ : Excluded-Middle → (b : B) → ⟦ b ⟧-sup¹ ⊴ [ ⟦ b ⟧-Σ¹ ]
-Theorem-6-15-₂₁ = comparison₂₁
+Theorem-6-16-₂₁ : Excluded-Middle → (b : B) → ⟦ b ⟧-sup¹ ⊴ [ ⟦ b ⟧-Σ¹ ]
+Theorem-6-16-₂₁ = comparison₂₁
 
-Theorem-6-15-₃₁ : EM 𝓤₀ → (b : B) → [ ⟦ b ⟧-Σ ] ⊴ [ ⟦ b ⟧-Σ¹ ]
-Theorem-6-15-₃₁ = comparison₃₁
+Theorem-6-16-₃₁ : EM 𝓤₀ → (b : B) → [ ⟦ b ⟧-Σ ] ⊴ [ ⟦ b ⟧-Σ¹ ]
+Theorem-6-16-₃₁ = comparison₃₁
 
 -- prop:comparisons-taboos (1), item:comparison03-gives-lpo
-Proposition-6-16-1 : ((b : B) → ⟦ b ⟧-sup ⊴ [ ⟦ b ⟧-Σ ]) → LPO
-Proposition-6-16-1 = FTr.comparison₀₃-gives-LPO
+Proposition-6-17-1 : ((b : B) → ⟦ b ⟧-sup ⊴ [ ⟦ b ⟧-Σ ]) → LPO
+Proposition-6-17-1 = FTr.comparison₀₃-gives-LPO
 
 -- prop:comparisons-taboos (2), item:comparison21-gives-notnot-wlpo
-Proposition-6-16-2 : ((b : B) → ⟦ b ⟧-sup¹ ⊴ [ ⟦ b ⟧-Σ¹ ]) → ¬¬ WLPO
-Proposition-6-16-2 = FTS.comparison₂₁-gives-¬¬WLPO
+Proposition-6-17-2 : ((b : B) → ⟦ b ⟧-sup¹ ⊴ [ ⟦ b ⟧-Σ¹ ]) → ¬¬ WLPO
+Proposition-6-17-2 = FTS.comparison₂₁-gives-¬¬WLPO
 
 \end{code}
 
-Question 6.17, which is not formalizable, asks whether the remaining
+Question 6.18, which is not formalizable, asks whether the remaining
 two comparisons, comparison₀₂ and comparison₃₁ holding for every code,
 imply a constructive taboo.
 
-Labels: Question 6.17 = q:comparisons-taboos.
+Labels: Question 6.18 = q:comparisons-taboos.
 
 \begin{code}
 
 -- def:delta-kappa
-Definition-6-18 : B → Ordᵀ
-Definition-6-18 = ⟦_⟧-Σ₁
+Definition-6-19 : B → Ordᵀ
+Definition-6-19 = ⟦_⟧-Σ₁
 
 -- thm:delta-kappa-props (1), item:delta-trichotomous
-Theorem-6-19-1 : (b : B) → is-trichotomous [ ⟦ b ⟧-Σ₁ ]
-Theorem-6-19-1 = BDC.Δ-is-trichotomous
+Theorem-6-20-1 : (b : B) → is-trichotomous [ ⟦ b ⟧-Σ₁ ]
+Theorem-6-20-1 = BDC.Δ-is-trichotomous
 
--- thm:delta-kappa-props (2), item:kappa-compact
-Theorem-6-19-2 : (b : B) → is-compact∙ ⟨ ⟦ b ⟧-Σ' ⟩
-Theorem-6-19-2 = BDC.Κ-compact∙
+-- thm:delta-kappa-props (2), item:delta-retract-N
+Theorem-6-20-2 : (b : B) → retract ⟨ ⟦ b ⟧-Σ₁ ⟩ of ℕ
+Theorem-6-20-2 = BDC.Δ-retract-of-ℕ
 
--- thm:delta-kappa-props (3), item:delta-retract-N
-Theorem-6-19-3 : (b : B) → retract ⟨ ⟦ b ⟧-Σ₁ ⟩ of ℕ
-Theorem-6-19-3 = BDC.Δ-retract-of-ℕ
-
-Theorem-6-19-3' : (b : B) → is-discrete ⟨ ⟦ b ⟧-Σ₁ ⟩
-Theorem-6-19-3' = BDC.Δ-is-discrete
-
--- thm:delta-kappa-props (4), item:kappa-retract-cantor
-Theorem-6-19-4 : (b : B) → retract ⟨ ⟦ b ⟧-Σ' ⟩ of (ℕ → 𝟚)
-Theorem-6-19-4 = BDC.Κ-Cantor-retract
-
-Theorem-6-19-4' : (b : B) → is-totally-separated ⟨ ⟦ b ⟧-Σ' ⟩
-Theorem-6-19-4' = BDC.Κ-is-totally-separated
-
--- rem:tot-sep-via-cantor
-Remark-6-20 : (X : ℕ → 𝓤 ̇ )
-            → ((n : ℕ) → is-totally-separated (X n))
-            → is-totally-separated (Σ¹ X)
-Remark-6-20 = Σ¹-is-totally-separated
-
-Remark-6-20' : (A : ℕ∞ → 𝓥 ̇ )
-             → ((u : ℕ∞) → is-totally-separated (A u))
-             → is-prop (A ∞)
-             → is-totally-separated (Σ A)
-Remark-6-20'
- = Σ-indexed-by-ℕ∞-is-totally-separated-if-family-at-∞-is-prop fe₀
+Theorem-6-20-2' : (b : B) → is-discrete ⟨ ⟦ b ⟧-Σ₁ ⟩
+Theorem-6-20-2' = BDC.Δ-is-discrete
 
 -- prop:delta-kappa-fail (1), item:delta-compact-lpo
 Proposition-6-21-1 : ((b : B) → is-compact ⟨ ⟦ b ⟧-Σ₁ ⟩) ↔ LPO
@@ -2119,71 +2455,127 @@ Example-6-24'' = ∑₁-top-is-isolated
 Proposition-6-25 : ((b : B) → is-equiv (BDC.ι {b})) ↔ LPO
 Proposition-6-25 = BDC.ι-is-equiv-iff-LPO
 
+-- lem:omega-plus-two (1), item:iota1-simulation
+Lemma-6-26-1 : is-simulation [ succₒ ω ] [ ℕ∞ᵒ ] ι𝟙
+Lemma-6-26-1 = pr₂ ω+𝟙-is-⊴-ℕ∞
+
+-- lem:omega-plus-two (2), item:omega-plus-two-lpo
+Lemma-6-26-2 : [ succₒ ω +ᵒ 𝟙ᵒ ] ⊴ [ ℕ∞ᵒ +ᵒ 𝟙ᵒ ] → LPO
+Lemma-6-26-2 = ω+𝟚-⊴-ℕ∞+𝟙-gives-LPO ua
+
+-- prop:delta-below-kappa (1), item:delta-below-kappa-omega
+Proposition-6-27-1 : [ ⟦ L (λ _ → Z) ⟧-Σ₁ ] ⊴ [ ⟦ L (λ _ → Z) ⟧-Σ' ]
+Proposition-6-27-1 = BDC.Δ𝟙-⊴-Κ𝟙 ua
+
+-- prop:delta-below-kappa (2), item:delta-below-kappa-lpo
+Proposition-6-27-2 : ((b : B) → [ ⟦ b ⟧-Σ₁ ] ⊴ [ ⟦ b ⟧-Σ' ]) ↔ LPO
+Proposition-6-27-2 = BDC.Δ-⊴-Κ-iff-LPO ua
+
+-- prop:delta-below-kappa (2), the code of the forward implication
+Proposition-6-27-2-instance
+ : [ ⟦ S (L (λ _ → Z)) ⟧-Σ₁ ] ⊴ [ ⟦ S (L (λ _ → Z)) ⟧-Σ' ] → LPO
+Proposition-6-27-2-instance = BDC.Δ-⊴-Κ-gives-LPO ua
+
 -- def:has-inf
-Definition-6-26 : {X : 𝓤 ̇ } → (X → X → 𝓥 ̇ ) → 𝓤 ⊔ 𝓥 ̇
-Definition-6-26 = has-inf
+Definition-6-28 : {X : 𝓤 ̇ } → (X → X → 𝓥 ̇ ) → 𝓤 ⊔ 𝓥 ̇
+Definition-6-28 = has-inf
 
 -- def:has-inf (1), item:conditional-root
-Definition-6-26-1 : {X : 𝓤 ̇ } → (X → X → 𝓥 ̇ ) → (X → 𝟚) → X → 𝓤 ̇
-Definition-6-26-1 _≤_ = is-conditional-root _≤_
+Definition-6-28-1 : {X : 𝓤 ̇ } → (X → X → 𝓥 ̇ ) → (X → 𝟚) → X → 𝓤 ̇
+Definition-6-28-1 _≤_ = is-conditional-root _≤_
 
 -- def:has-inf (2), item:roots-infimum
-Definition-6-26-2 : {X : 𝓤 ̇ } → (X → X → 𝓥 ̇ ) → (X → 𝟚) → X → 𝓤 ⊔ 𝓥 ̇
-Definition-6-26-2 = is-roots-infimum
+Definition-6-28-2 : {X : 𝓤 ̇ } → (X → X → 𝓥 ̇ ) → (X → 𝟚) → X → 𝓤 ⊔ 𝓥 ̇
+Definition-6-28-2 = is-roots-infimum
 
-Definition-6-26-topped : Ordinalᵀ 𝓤 → 𝓤 ̇
-Definition-6-26-topped = has-infs-of-complemented-subsets
+Definition-6-28-topped : Ordinalᵀ 𝓤 → 𝓤 ̇
+Definition-6-28-topped = has-infs-of-complemented-subsets
 
 -- rem:inf-gives-compact
-Remark-6-27 : {X : 𝓤 ̇ } (_≤_ : X → X → 𝓥 ̇ ) → has-inf _≤_ → is-compact∙ X
-Remark-6-27 = has-inf-gives-compact∙
+Remark-6-29 : {X : 𝓤 ̇ } (_≤_ : X → X → 𝓥 ̇ ) → has-inf _≤_ → is-compact∙ X
+Remark-6-29 = has-inf-gives-compact∙
 
 -- lem:least-element
-Lemma-6-28 : {X : 𝓤 ̇ } (_≤_ : X → X → 𝓥 ̇ )
+Lemma-6-30 : {X : 𝓤 ̇ } (_≤_ : X → X → 𝓥 ̇ )
            → has-inf _≤_
            → (p : X → 𝟚)
            → ¬¬ (Σ x ꞉ X , p x ＝ ₀)
            → Σ x₀ ꞉ X , is-least-root _≤_ p x₀
-Lemma-6-28 = has-inf-gives-least-root
+Lemma-6-30 = has-inf-gives-least-root
 
 -- thm:micro-inf-tychonoff
-Theorem-6-29 : {X : 𝓤 ̇ } {Y : X → 𝓥 ̇ }
+Theorem-6-31 : {X : 𝓤 ̇ } {Y : X → 𝓥 ̇ }
              → is-prop X
              → (_≺_ : {x : X} → Y x → Y x → 𝓦 ̇ )
              → ((x : X) → has-inf (λ (y y' : Y x) → ¬ (y' ≺ y)))
              → has-inf (λ (φ γ : Π Y) → ¬ (Σ x ꞉ X , γ x ≺ φ x))
-Theorem-6-29 = micro-inf-tychonoff
+Theorem-6-31 = micro-inf-tychonoff
 
 -- thm:kappa-infs
-Theorem-6-30 : propext 𝓤₀
+Theorem-6-32 : propext 𝓤₀
              → (b : B) → has-infs-of-complemented-subsets (⟦ b ⟧-Σ')
-Theorem-6-30 = BDC.Κ-has-infs-of-complemented-subsets
+Theorem-6-32 = BDC.Κ-has-infs-of-complemented-subsets
 
 -- cor:kappa-least
-Corollary-6-31 : propext 𝓤₀
+Corollary-6-33 : propext 𝓤₀
                → (b : B) (p : ⟨ ⟦ b ⟧-Σ' ⟩ → 𝟚)
                → ¬¬ (Σ x ꞉ ⟨ ⟦ b ⟧-Σ' ⟩ , p x ＝ ₀)
                → Σ x₀ ꞉ ⟨ ⟦ b ⟧-Σ' ⟩ , is-least-root
                                        (underlying-weak-order (⟦ b ⟧-Σ')) p x₀
-Corollary-6-31 = BDC.Κ-has-least-roots-of-complemented-subsets
+Corollary-6-33 = BDC.Κ-has-least-roots-of-complemented-subsets
+
+-- lem:omega-plus-one-least (1), item:least-transfer
+Lemma-6-34-1 : (α : Ordinal 𝓤) (β : Ordinal 𝓥)
+             → α ≃ₒ β
+             → ((p : ⟨ α ⟩ → 𝟚)
+                  → ¬¬ (Σ x ꞉ ⟨ α ⟩ , p x ＝ ₀)
+                  → Σ x₀ ꞉ ⟨ α ⟩ , is-least-root (underlying-weak-order α) p x₀)
+             → ((q : ⟨ β ⟩ → 𝟚)
+                  → ¬¬ (Σ y ꞉ ⟨ β ⟩ , q y ＝ ₀)
+                  → Σ y₀ ꞉ ⟨ β ⟩ , is-least-root (underlying-weak-order β) q y₀)
+Lemma-6-34-1 = ≃ₒ-gives-has-least-roots
+
+-- lem:omega-plus-one-least (2), item:omega-plus-one-least-lpo
+Lemma-6-34-2 : ((p : ⟨ succₒ ω ⟩ → 𝟚)
+                 → ¬¬ (Σ x ꞉ ⟨ succₒ ω ⟩ , p x ＝ ₀)
+                 → Σ x₀ ꞉ ⟨ succₒ ω ⟩ ,
+                    is-least-root (underlying-weak-order (succₒ ω)) p x₀)
+             → LPO
+Lemma-6-34-2 = succₒ-ω-least-roots-gives-LPO
 
 -- prop:delta-least-lpo
-Proposition-6-32 : propext 𝓤₀
+Proposition-6-35 : propext 𝓤₀
              → (((b : B) (p : ⟨ ⟦ b ⟧-Σ₁ ⟩ → 𝟚)
                   → ¬¬ (Σ x ꞉ ⟨ ⟦ b ⟧-Σ₁ ⟩ , p x ＝ ₀)
                   → Σ x₀ ꞉ ⟨ ⟦ b ⟧-Σ₁ ⟩ , is-least-root
                                           (underlying-weak-order (⟦ b ⟧-Σ₁)) p x₀)
                 ↔ LPO)
-Proposition-6-32 = BDC.Δ-least-roots-iff-LPO
+Proposition-6-35 = BDC.Δ-least-roots-iff-LPO
 
 -- rem:delta-least-single-code
-Remark-6-33 : ((p : ⟨ ⟦ (L (λ _ → Z)) ⟧-Σ₁ ⟩ → 𝟚)
+Remark-6-36 : ((p : ⟨ ⟦ (L (λ _ → Z)) ⟧-Σ₁ ⟩ → 𝟚)
                 → ¬¬ (Σ x ꞉ ⟨ ⟦ (L (λ _ → Z)) ⟧-Σ₁ ⟩ , p x ＝ ₀)
                 → Σ x₀ ꞉ ⟨ ⟦ (L (λ _ → Z)) ⟧-Σ₁ ⟩ ,
                      is-least-root
                       (underlying-weak-order (⟦ (L (λ _ → Z)) ⟧-Σ₁)) p x₀)
             → LPO
-Remark-6-33 = BDC.Δ𝟙-least-roots-gives-LPO
+Remark-6-36 = BDC.Δ𝟙-least-roots-gives-LPO
+
+-- prop:std-trich-least-lpo (1), item:std-least-lpo
+Proposition-6-37-1 : ((b : B) (p : ⟨ ⟦ b ⟧-sup ⟩ → 𝟚)
+                      → ¬¬ (Σ x ꞉ ⟨ ⟦ b ⟧-sup ⟩ , p x ＝ ₀)
+                      → Σ x₀ ꞉ ⟨ ⟦ b ⟧-sup ⟩ ,
+                         is-least-root (underlying-weak-order ⟦ b ⟧-sup) p x₀)
+                   → LPO
+Proposition-6-37-1 = ⟦_⟧₀-least-roots-gives-LPO
+
+-- prop:std-trich-least-lpo (2), item:trich-least-lpo
+Proposition-6-37-2 : ((b : B) (p : ⟨ ⟦ b ⟧-Σ ⟩ → 𝟚)
+                      → ¬¬ (Σ x ꞉ ⟨ ⟦ b ⟧-Σ ⟩ , p x ＝ ₀)
+                      → Σ x₀ ꞉ ⟨ ⟦ b ⟧-Σ ⟩ ,
+                         is-least-root (underlying-weak-order [ ⟦ b ⟧-Σ ]) p x₀)
+                   → LPO
+Proposition-6-37-2 = ⟦_⟧₃-least-roots-gives-LPO
 
 \end{code}
 
@@ -2210,18 +2602,9 @@ Theorem-7-2-discrete = IRC.Δ-is-discrete
 Theorem-7-2-trichotomous : (ν : IRC.E) → is-trichotomous [ IRC.Δ ν ]
 Theorem-7-2-trichotomous = IRC.Δ-is-trichotomous
 
--- prop:E-delta-lpo (1), item:E-delta-compact
-Proposition-7-3-1 : ((ν : IRC.E) → is-compact ⟨ IRC.Δ ν ⟩) ↔ LPO
-Proposition-7-3-1 = IRC.Δ-compact-iff-LPO
-
--- prop:E-delta-lpo (2), item:E-delta-least
-Proposition-7-3-2 : propext 𝓤₀
-            → (((ν : IRC.E) (p : ⟨ IRC.Δ ν ⟩ → 𝟚)
-                 → ¬¬ (Σ x ꞉ ⟨ IRC.Δ ν ⟩ , p x ＝ ₀)
-                 → Σ x₀ ꞉ ⟨ IRC.Δ ν ⟩ ,
-                      is-least-root (underlying-weak-order (IRC.Δ ν)) p x₀)
-               ↔ LPO)
-Proposition-7-3-2 = IRC.Δ-least-roots-iff-LPO
+-- prop:E-delta-lpo
+Proposition-7-3 : ((ν : IRC.E) → is-compact ⟨ IRC.Δ ν ⟩) ↔ LPO
+Proposition-7-3 = IRC.Δ-compact-iff-LPO
 
 -- def:E-kappa
 Definition-7-4 : IRC.E → Ordᵀ
@@ -2292,60 +2675,74 @@ Proposition-7-7-2' = IRC.ι-is-equiv-gives-Κ-discrete
 Proposition-7-7-3 : ((ν : IRC.E) → is-discrete ⟨ IRC.Κ ν ⟩) → WLPO
 Proposition-7-7-3 = IRC.Κ-discrete-gives-WLPO
 
--- prop:E-delta-below-kappa (1), item:iota1-simulation
-Proposition-7-8-1 : [ IRC.Δ IRC.⌜ω+𝟙⌝ ] ⊴ [ IRC.Κ IRC.⌜ω+𝟙⌝ ]
-Proposition-7-8-1 = ω+𝟙-is-⊴-ℕ∞
+-- prop:E-delta-least-lpo
+Proposition-7-8 : propext 𝓤₀
+                → (((ν : IRC.E) (p : ⟨ IRC.Δ ν ⟩ → 𝟚)
+                     → ¬¬ (Σ x ꞉ ⟨ IRC.Δ ν ⟩ , p x ＝ ₀)
+                     → Σ x₀ ꞉ ⟨ IRC.Δ ν ⟩ ,
+                          is-least-root (underlying-weak-order (IRC.Δ ν)) p x₀)
+                   ↔ LPO)
+Proposition-7-8 = IRC.Δ-least-roots-iff-LPO
+
+-- prop:E-delta-below-kappa (1), item:E-iota1-simulation
+Proposition-7-9-1 : [ IRC.Δ IRC.⌜ω+𝟙⌝ ] ⊴ [ IRC.Κ IRC.⌜ω+𝟙⌝ ]
+Proposition-7-9-1 = ω+𝟙-is-⊴-ℕ∞
 
 -- prop:E-delta-below-kappa (2), item:E-delta-below-kappa-lpo
-Proposition-7-8-2 : ((ν : IRC.E) → [ IRC.Δ ν ] ⊴ [ IRC.Κ ν ]) ↔ LPO
-Proposition-7-8-2 = IRC.Δ-⊴-Κ-iff-LPO ua
+Proposition-7-9-2 : ((ν : IRC.E) → [ IRC.Δ ν ] ⊴ [ IRC.Κ ν ]) ↔ LPO
+Proposition-7-9-2 = IRC.Δ-⊴-Κ-iff-LPO ua
 
 -- prop:E-delta-below-kappa (2), the code of the forward implication
-Proposition-7-8-2-code : IRC.E
-Proposition-7-8-2-code = IRC.⌜ω+𝟚⌝ ua
+Proposition-7-9-2-code : IRC.E
+Proposition-7-9-2-code = IRC.⌜ω+𝟚⌝ ua
 
-Proposition-7-8-2-instance
+Proposition-7-9-2-instance
  : [ IRC.Δ (IRC.⌜ω+𝟚⌝ ua) ] ⊴ [ IRC.Κ (IRC.⌜ω+𝟚⌝ ua) ] → LPO
-Proposition-7-8-2-instance = IRC.Δ-⊴-Κ-gives-LPO ua
+Proposition-7-9-2-instance = IRC.Δ-⊴-Κ-gives-LPO ua
 
 -- def:brouwer-to-E
-Definition-7-9 : B → IRC.E
-Definition-7-9 = BtoE.B-to-E
+Definition-7-10 : B → IRC.E
+Definition-7-10 = BtoE.B-to-E
 
--- thm:brouwer-to-E, the map is an embedding
-Theorem-7-10 : is-embedding BtoE.B-to-E
-Theorem-7-10 = BtoE.B-to-E-is-embedding
+-- thm:brouwer-to-E (1), item:E-is-set
+Theorem-7-11-1 : is-set IRC.E
+Theorem-7-11-1 = IRC.E-is-set
 
--- thm:brouwer-to-E (1), item:bemb-discrete
-Theorem-7-10-1 : (b : B) → [ ⟦ b ⟧-Σ₁ ] ≃ₒ [ IRC.Δ (BtoE.B-to-E b) ]
-Theorem-7-10-1 = BtoE.Δ-agreement
+-- thm:brouwer-to-E (2), item:bemb-embedding
+Theorem-7-11-2 : is-embedding BtoE.B-to-E
+Theorem-7-11-2 = BtoE.B-to-E-is-embedding
 
--- thm:brouwer-to-E (2), item:bemb-compact
-Theorem-7-10-2 : (b : B) → [ ⟦ b ⟧-Σ' ] ≃ₒ [ IRC.Κ (BtoE.B-to-E b) ]
-Theorem-7-10-2 = BtoE.Κ-agreement
+-- thm:brouwer-to-E (3), item:bemb-discrete
+Theorem-7-11-3 : (b : B) → [ ⟦ b ⟧-Σ₁ ] ≃ₒ [ IRC.Δ (BtoE.B-to-E b) ]
+Theorem-7-11-3 = BtoE.Δ-agreement
+
+-- thm:brouwer-to-E (4), item:bemb-compact
+Theorem-7-11-4 : (b : B) → [ ⟦ b ⟧-Σ' ] ≃ₒ [ IRC.Κ (BtoE.B-to-E b) ]
+Theorem-7-11-4 = BtoE.Κ-agreement
 
 -- prop:kappa-not-tot-sep
-Proposition-7-11 : ((ν : IRC.E) → is-totally-separated ⟨ IRC.Κ ν ⟩) → ¬¬ WLPO
-Proposition-7-11 = IRC.Κ-totally-separated-gives-¬¬WLPO
+Proposition-7-12 : ((ν : IRC.E) → is-totally-separated ⟨ IRC.Κ ν ⟩) → ¬¬ WLPO
+Proposition-7-12 = IRC.Κ-totally-separated-gives-¬¬WLPO
 
 -- prop:kappa-not-tot-sep, the witnessing code
-Proposition-7-11-code : IRC.E
-Proposition-7-11-code = IRC.⌜ℕ∞₂⌝
+Proposition-7-12-code : IRC.E
+Proposition-7-12-code = IRC.⌜ℕ∞₂⌝
 
-Proposition-7-11-instance
+Proposition-7-12-instance
  : is-totally-separated ⟨ IRC.Κ IRC.⌜ℕ∞₂⌝ ⟩ → ¬¬ WLPO
-Proposition-7-11-instance = IRC.Κ⌜ℕ∞₂⌝-totally-separated-gives-¬¬WLPO
+Proposition-7-12-instance = IRC.Κ⌜ℕ∞₂⌝-totally-separated-gives-¬¬WLPO
 
 \end{code}
 
-Remark 7.12 concludes that the ordinals witnessing the failure of
-Proposition 7.11 are denoted by no Brouwer code, from Theorem 6.19(4)
-and Theorem 7.10. It is a comparison rather than a further claim.
+Remark 7.13 concludes that the ordinals witnessing the failure of
+Proposition 7.12 are not in general denoted by Brouwer codes, from
+Theorem 6.7(2) and Theorem 7.11. It is a comparison rather than a
+further claim.
 
-Labels: Remark 7.12 = rem:kappa-tot-sep-contrast,
-Proposition 7.11 = prop:kappa-not-tot-sep,
-Theorem 6.19(4) = thm:delta-kappa-props(item:kappa-retract-cantor),
-Theorem 7.10 = thm:brouwer-to-E.
+Labels: Remark 7.13 = rem:kappa-tot-sep-contrast,
+Proposition 7.12 = prop:kappa-not-tot-sep,
+Theorem 6.7(2) = thm:four-interp-props(item:compactsep-interp),
+Theorem 7.11 = thm:brouwer-to-E.
 
 \begin{code}
 
@@ -2375,53 +2772,53 @@ Prose-limit-points-for-brouwer-codes-decidable
 Prose-limit-points-for-brouwer-codes-decidable = BDC.isolatedness-decision'
 
 -- def:limit-point
-Definition-7-13 : {X : 𝓤 ̇ } → X → 𝓤 ̇
-Definition-7-13 = is-limit-point
+Definition-7-14 : {X : 𝓤 ̇ } → X → 𝓤 ̇
+Definition-7-14 = is-limit-point
 
 -- def:limitfn
-Definition-7-14 : (ν : IRC.E) → ⟨ IRC.Δ ν ⟩ → 𝟚
-Definition-7-14 = IRC.ℓ
+Definition-7-15 : (ν : IRC.E) → ⟨ IRC.Δ ν ⟩ → 𝟚
+Definition-7-15 = IRC.ℓ
 
 -- thm:limitfn (1), item:limitfn-isolated
-Theorem-7-15-1 : (ν : IRC.E) (x : ⟨ IRC.Δ ν ⟩)
+Theorem-7-16-1 : (ν : IRC.E) (x : ⟨ IRC.Δ ν ⟩)
               → IRC.ℓ ν x ＝ ₀
               → is-isolated (IRC.ι ν x)
-Theorem-7-15-1 = IRC.ℓ-isolated
+Theorem-7-16-1 = IRC.ℓ-isolated
 
 -- thm:limitfn (2), item:limitfn-limit
-Theorem-7-15-2 : (ν : IRC.E) (x : ⟨ IRC.Δ ν ⟩)
+Theorem-7-16-2 : (ν : IRC.E) (x : ⟨ IRC.Δ ν ⟩)
               → IRC.ℓ ν x ＝ ₁
               → is-limit-point (IRC.ι ν x)
-Theorem-7-15-2 = IRC.ℓ-limit
+Theorem-7-16-2 = IRC.ℓ-limit
 
 -- thm:limitfn (3), item:limitfn-dichotomy
-Theorem-7-15-3 : (ν : IRC.E) (x : ⟨ IRC.Δ ν ⟩)
+Theorem-7-16-3 : (ν : IRC.E) (x : ⟨ IRC.Δ ν ⟩)
               → is-isolated (IRC.ι ν x) + is-limit-point (IRC.ι ν x)
-Theorem-7-15-3 = IRC.isolatedness-decision
+Theorem-7-16-3 = IRC.isolatedness-decision
 
 -- thm:limitfn (4), item:limitfn-decidable
-Theorem-7-15-4 : ¬ WLPO
+Theorem-7-16-4 : ¬ WLPO
               → (ν : IRC.E) (x : ⟨ IRC.Δ ν ⟩)
               → is-decidable (is-isolated (IRC.ι ν x))
-Theorem-7-15-4 = IRC.isolatedness-decision'
+Theorem-7-16-4 = IRC.isolatedness-decision'
 
 \end{code}
 
-Remark 7.16 states that the order notion of limit point, a point of an
+Remark 7.17 states that the order notion of limit point, a point of an
 ordinal that is neither a successor of anything nor the least element,
-does not agree with the topological notion of Definition 7.13, because
+does not agree with the topological notion of Definition 7.14, because
 the point (∞ , ι 1) of the compact ordinal Κ ν₂ is a topological limit
 point but not an order one.
 
-Labels: Remark 7.16 = rem:limit-points-do-not-agree,
-Definition 7.13 = def:limit-point.
+Labels: Remark 7.17 = rem:limit-points-do-not-agree,
+Definition 7.14 = def:limit-point.
 
 \begin{code}
 
 -- rem:limit-points-do-not-agree
-Remark-7-16 : Σ α ꞉ Ordinal 𝓤₀ ,
+Remark-7-17 : Σ α ꞉ Ordinal 𝓤₀ ,
               Σ x ꞉ ⟨ α ⟩ , is-limit-point x
                           × ¬ OLP.is-order-limit-point α x
-Remark-7-16 = OLP.example-of-topological-limit-point-which-is-not-order-limit
+Remark-7-17 = OLP.example-of-topological-limit-point-which-is-not-order-limit
 
 \end{code}

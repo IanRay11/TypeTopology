@@ -24,7 +24,7 @@ game is the same. See [1] for background.
 The main examples of 𝓣 we have in mind are the powerset monad (for the
 Herbrand Functional Interpretation [2]), probability distribution
 monads (for mixed strategies) and the reader monad (for alpha-beta
-pruning in the file Games.alpha-beta).
+pruning in the file deprecated.alpha-beta).
 
 [1] M. Escardo and P. Oliva.
     Higher-order Games with Dependent Types (2023)
@@ -48,7 +48,7 @@ open import UF.FunExt
 
 \end{code}
 
-In our of our main examples, ρ will be "finite linear order structure".
+In our main examples, ρ will be "finite linear order structure".
 
 \begin{code}
 
@@ -104,8 +104,9 @@ monoid".)
 
 Example 2. Same S as the previous example, but with 𝕋 the monad of
 sorted lists without repetitions. One possible implementation of 𝕋 is
-with T X = X → 𝟚. This will be efficient if the sets of moves as small
-enough. (It would be nice to test these two examples in practice.)
+with T X = X → 𝟚. This will be efficient if the sets of moves are
+small enough. (It would be nice to test these two examples in
+practice.)
 
 The types of trees with JT and KT structure.
 

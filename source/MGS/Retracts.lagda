@@ -2,8 +2,8 @@ Martin Escardo 1st May 2020.
 
 This is ported from the Midlands Graduate School 2019 lecture notes
 
- https://www.cs.bham.ac.uk/~mhe/HoTT-UF.in-Agda-Lecture-Notes/HoTT-UF-Agda.html
- https://github.com/martinescardo/HoTT-UF.Agda-Lecture-Notes
+ https://www.cs.bham.ac.uk/~mhe/HoTT-UF-in-Agda-Lecture-Notes/HoTT-UF-Agda.html
+ https://github.com/martinescardo/HoTT-UF-Agda-Lecture-Notes
 
 \begin{code}
 
@@ -43,7 +43,7 @@ _◁∘_ : {X : 𝓤 ̇ } {Y : 𝓥 ̇ } {Z : 𝓦 ̇ } → X ◁ Y → Y ◁ Z 
 (r , s , η) ◁∘ (r' , s' , η') = (r ∘ r' , s' ∘ s , η'')
  where
   η'' = λ x → r (r' (s' (s x))) ＝⟨ ap r (η' (s x)) ⟩
-              r (s x)           ＝⟨ η x ⟩
+              r (s x)           ＝⟨ η x             ⟩
               x                 ∎
 
 _◁⟨_⟩_ : (X : 𝓤 ̇ ) {Y : 𝓥 ̇ } {Z : 𝓦 ̇ } → X ◁ Y → Y ◁ Z → X ◁ Z
@@ -121,7 +121,7 @@ retract-of-singleton : {X : 𝓤 ̇ } {Y : 𝓥 ̇ }
 retract-of-singleton (r , s , η) (c , φ) = r c , γ
  where
   γ = λ y → r c     ＝⟨ ap r (φ (s y)) ⟩
-            r (s y) ＝⟨ η y ⟩
+            r (s y) ＝⟨ η y            ⟩
             y       ∎
 
 singleton-type' : {X : 𝓤 ̇ } → X → 𝓤 ̇

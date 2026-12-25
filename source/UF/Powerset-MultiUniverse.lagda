@@ -129,6 +129,11 @@ module subset-complement (fe : Fun-Ext) where
 module 𝓟-image (pt : propositional-truncations-exist) where
 
  open PropositionalTruncation pt
+ open import UF.ImageAndSurjection pt
+
+ image-as-subset : {X : 𝓤 ̇ } {Y : 𝓥 ̇ } (f : X → Y)
+                 → 𝓟 {𝓤 ⊔ 𝓥} Y
+ image-as-subset f y = (y ∈image f , being-in-the-image-is-prop y f)
 
  𝓟-image : {X : 𝓤 ̇ } {Y : 𝓥 ̇ }
          → (X → Y)
@@ -277,6 +282,42 @@ module _
 
 \end{code}
 
+Added by Tom de Jong on 25 September 2026.
+
+\begin{code}
+
+ module _ (pt : propositional-truncations-exist) where
+  open 𝓟-image pt
+  open PropositionalTruncation pt
+  open import UF.ImageAndSurjection pt
+
+  𝕋-to-carrier-section-of-image-as-subset'
+   : propext (𝓤 ⊔ 𝓥)
+   → funext 𝓤 ((𝓤 ⊔ 𝓥) ⁺)
+   → funext (𝓤 ⊔ 𝓥) (𝓤 ⊔ 𝓥)
+   → (A : 𝓟 {𝓤 ⊔ 𝓥} X) → image-as-subset (𝕋-to-carrier A) ＝ A
+  𝕋-to-carrier-section-of-image-as-subset' pe fe fe' A =
+   subset-extensionality'' pe fe fe' I II
+    where
+     I : image-as-subset (𝕋-to-carrier A) ⊆ A
+     I x p = ∥∥-rec (∈-is-prop A x) I' p
+      where
+       I' : (Σ y ꞉ 𝕋 A , 𝕋-to-carrier A y ＝ x) → x ∈ A
+       I' ((y , a) , refl) = a
+     II : A ⊆ image-as-subset (𝕋-to-carrier A)
+     II x a = pr₂ (corestriction (𝕋-to-carrier A) (x , a))
+
+  𝕋-to-carrier-section-of-image-as-subset
+   : Univalence
+   → (A : 𝓟 {𝓤 ⊔ 𝓥} X) → image-as-subset (𝕋-to-carrier A) ＝ A
+  𝕋-to-carrier-section-of-image-as-subset {𝓥} ua =
+   𝕋-to-carrier-section-of-image-as-subset' {𝓥}
+    (univalence-gives-propext (ua _))
+    (Univalence-gives-FunExt ua _ _)
+    (Univalence-gives-FunExt ua _ _)
+
+\end{code}
+
 Added by Martin Escardo 23rd June 2025.
 
 \begin{code}
@@ -303,6 +344,8 @@ Added by Martin Escardo 23rd June 2025.
 
 End of 23rd June addition and continuing with Tom de Jong older
 additions.
+
+End of addition.
 
 We use a named module when defining singleton subsets, so that we can write
 ❴ x ❵ without having to keep supplying the proof that the ambient type is a set.

@@ -11,6 +11,7 @@ open import NotionsOfDecidability.Complemented
 open import UF.Subsingletons
 open import UF.Equiv
 open import UF.SubtypeClassifier
+open import MLTT.Two-Properties
 open import UF.DiscreteAndSeparated
 open import Fin.Bishop
 
@@ -225,7 +226,7 @@ head-predicate {𝓤} {𝓦} {X} α f ds δ ((p , d) , ϕ)
            (tail-predicate f ds δ x ((p , d) , ϕ)))
 
 dep-discrete-finite-seq-csearchable' α f ds 0 ((p , d) , ϕ)
- = α , λ (y , py) → ϕ y α (λ _ ()) py
+ = α , λ (y , py) → ϕ y α (λ _ → zero-is-one-elim) py
 dep-discrete-finite-seq-csearchable'
  {𝓤} {𝓦} {X} α f ds (succ δ) ((p , d) , ϕ)
  = xs₀ , γ
@@ -235,7 +236,7 @@ dep-discrete-finite-seq-csearchable'
    x₀ = pr₁ (finite-searchable (f 0) (α 0) pₕ)
    γₕ : Σ x ꞉ X 0 , pr₁ pₕ x holds → pr₁ pₕ x₀ holds
    γₕ = pr₂ (finite-searchable (f 0) (α 0) pₕ)
-   pₜ→ = λ x → tail-predicate f ds δ x ((p , d) , ϕ)
+   pₜ→ = λ (x : X 0) → tail-predicate f ds δ x ((p , d) , ϕ)
    xs→ : (x : X 0) → Σ xs₀ ꞉ Π (X ∘ succ)
        , ((Σ xs ꞉ Π (X ∘ succ) , (pr₁ ∘ pr₁) (pₜ→ x) xs holds)
        → (pr₁ ∘ pr₁) (pₜ→ x) xs₀ holds)
@@ -355,11 +356,11 @@ head-predicate-tych {𝓤} {𝓦} T S δ ((p , d) , ϕ)
 tychonoff' T S 0 ((p , d) , ϕ)
  = (λ n → pr₁ (S n (((λ _ → ⊤) , (λ _ → inl ⋆))
  , (0 , (λ x₁ x₂ _ _ → ⋆)))) )
- , (λ (α , pα) → ϕ α _ (λ _ ()) pα)
+ , (λ (α , pα) → ϕ α _ (λ _ → zero-is-one-elim) pα)
 tychonoff' T S (succ δ) ((p , d) , ϕ)
  = (x ∷ pr₁ (xs→ x)) , γ
  where
-   pₜ→ = λ x → tail-predicate-tych T δ x ((p , d) , ϕ)
+   pₜ→ = λ (x : ⟨ T 0 ⟩) → tail-predicate-tych T δ x ((p , d) , ϕ)
    pₕ  = head-predicate-tych T S δ ((p , d) , ϕ)
    xs→ : (x : ⟨ T 0 ⟩) →  Σ xs₀ ꞉ Π (⟨_⟩ ∘ T ∘ succ)
        , ((Σ xs ꞉ Π (⟨_⟩ ∘ T ∘ succ)

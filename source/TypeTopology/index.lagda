@@ -1,7 +1,7 @@
-cMartin Escardo, from about 2010 to today.
+Martin Escardo, started about 2010.
 
 A motivation for what is done here can be found in three blog
-posts by Chris Groassack from July 2024:
+posts by Chris Grossack from July 2024:
 https://grossack.site/tags/life-in-the-topological-topos/
 
 \begin{code}
@@ -18,9 +18,11 @@ import TypeTopology.Cantor
 import TypeTopology.CantorMinusPoint
 import TypeTopology.CantorSearch
 import TypeTopology.CompactTotallySeparatedTypesArticle
+import TypeTopology.CompactTotallySeparatedTypesExtendedAbstract
 import TypeTopology.CompactTypes
 import TypeTopology.ConvergentSequenceHasInf
 import TypeTopology.DecidabilityOfNonContinuity
+import TypeTopology.DelayMonad
 import TypeTopology.DenseMapsProperties              -- by Fredrik Bakke
 import TypeTopology.Density
 import TypeTopology.DisconnectedTypes
@@ -40,6 +42,7 @@ import TypeTopology.SigmaTotallySeparated
 import TypeTopology.SimpleTypes
 import TypeTopology.SquashedCantor
 import TypeTopology.SquashedSum
+import TypeTopology.StoneTypes
 import TypeTopology.TheTopologyOfTheUniverse
 import TypeTopology.TotallySeparated
 import TypeTopology.TotallySeparatedReflectionViaQuotients

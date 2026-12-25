@@ -414,8 +414,8 @@ always an embedding.
              p x                                ＝⟨refl⟩
              q (ηᵀ x)                           ∎)
       where
-       I  = λ x → ap (extᵀ _ p') (ext-ηᵀ _ (ηᵀ ∘ j) x)
-       II = λ x → ext-ηᵀ _ p' (j x)
+       I  = λ (x : X) → ap (extᵀ _ p') (ext-ηᵀ _ (ηᵀ ∘ j) x)
+       II = λ (x : X) → ext-ηᵀ _ p' (j x)
 
   𝕋-is-embedding : is-embedding (𝕋-functor j)
   𝕋-is-embedding = 𝟚-injecting-map-of-totally-separated-types-is-embedding
@@ -560,6 +560,7 @@ open notions-of-continuity 𝟚 𝟚-is-discrete
 
     γ-property₁ : (n k : ℕ) → k ≤ n → ₀ ≠ γ k n
     γ-property₁ n        0        l e = zero-is-not-one e
+    γ-property₁ 0        (succ k) l e = 𝟘-elim l
     γ-property₁ (succ n) (succ k) l e = γ-property₁ n k l e
 
     impossible : 𝟘

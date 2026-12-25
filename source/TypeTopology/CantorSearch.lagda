@@ -39,7 +39,7 @@ private
   where
    f : (n₀ : 𝟚) → p ₀ ＝ n₀ → p n₀ ＝ ₁ → (n : 𝟚) → p n ＝ ₁
    f ₀ s r ₀ = r
-   f ₀ s r ₁ = 𝟘-elim (zero-is-not-one (s ⁻¹ ∙ r))
+   f ₀ s r ₁ = zero-is-one-elim (s ⁻¹ ∙ r)
    f ₁ s r ₀ = s
    f ₁ s r ₁ = r
 
@@ -158,6 +158,8 @@ uniform-continuity-gives-extensionality p (n , u) = II
   II α β h = u α β (I n α β h)
 
 \end{code}
+
+End of addition.
 
 We now define search over the Cantor space. The functions A and ε are
 mutually recursively defined. But of course we can consider only ε

@@ -45,7 +45,7 @@ open import Ordinals.Exponentiation.DecreasingList ua pt
 open import Ordinals.Exponentiation.RelatingConstructions ua pt sr
 open import Ordinals.Exponentiation.Specification ua pt sr
 open import Ordinals.Exponentiation.Supremum ua pt sr
-open import Ordinals.Exponentiation.TrichotomousLeastElement ua pt
+open import Ordinals.Exponentiation.TrichotomousLeastElement ua
 
 open import DiscreteGraphicMonoids.ListsWithoutRepetitions fe'
              using (List-is-discrete)
@@ -194,6 +194,8 @@ If the base ordinal has a trichotomous least element, then so does α ^ₒ β.
   (exponentiationᴸ-has-trichotomous-least-element α h β)
 
 \end{code}
+
+End of addition.
 
 Since the abstract construction satisfies the ordinal specifications, so does
 the concrete construction.

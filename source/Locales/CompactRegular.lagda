@@ -229,7 +229,7 @@ well-inside-implies-below : (F : Frame 𝓤 𝓥 𝓦)
                           → (U ⋜[ F ] V ⇒ (U ≤[ poset-of F ] V)) holds
 well-inside-implies-below F U V = ∥∥-rec (holds-is-prop (U ≤[ poset-of F ] V)) γ
  where
-  _⊓_ = λ U V → U ∧[ F ] V
+  _⊓_ = λ (U V : ⟨ F ⟩) → U ∧[ F ] V
 
   γ : U ⋜₀[ F ] V → (U ≤[ poset-of F ] V) holds
   γ (W , c₁ , c₂) = connecting-lemma₂ F δ
@@ -317,7 +317,7 @@ complementation-is-symmetric F x y (φ , ψ) = † , ‡
  where
   open PosetReasoning (poset-of F)
 
-  _⊓_ = λ x y → x ∧[ F ] y
+  _⊓_ = λ (x y : ⟨ F ⟩) → x ∧[ F ] y
 
   φ₀ : x ⊓ x′ ＝ 𝟎[ F ]
   φ₀ = x ⊓ x′ ＝⟨ ∧[ F ]-is-commutative x x′ ⟩ x′ ⊓ x ＝⟨ pr₁ φ ⟩  𝟎[ F ] ∎
@@ -2427,7 +2427,7 @@ module SpectralityOfTheInitialFrame (𝓤 : Universe) (pe : propext 𝓤) where
  open Spectrality-of-𝟎 𝓤 pe
 
  bottom-of-𝟎Frm-is-⊥ : ⊥ ＝ 𝟎[ 𝟎-𝔽𝕣𝕞 pe ]
- bottom-of-𝟎Frm-is-⊥ = only-𝟎-is-below-𝟎 (𝟎-𝔽𝕣𝕞 pe) ⊥ (λ ())
+ bottom-of-𝟎Frm-is-⊥ = only-𝟎-is-below-𝟎 (𝟎-𝔽𝕣𝕞 pe) ⊥ 𝟘-elim
 
  𝟎Frm-is-compact : is-compact (𝟎-𝔽𝕣𝕞 pe) holds
  𝟎Frm-is-compact S (∣i∣ , u) p = ∥∥-rec ∃-is-prop † (p ⋆)
@@ -2445,13 +2445,13 @@ module SpectralityOfTheInitialFrame (𝓤 : Universe) (pe : propext 𝓤) where
  ℬ𝟎-consists-of-compact-opens (inr ⋆) = 𝟎Frm-is-compact
 
  and₂-lemma₁ : (x y : 𝟚 𝓤) → (ℬ𝟎 [ and₂ x y ] ≤[ poset-of (𝟎-𝔽𝕣𝕞 pe) ] ℬ𝟎 [ x ]) holds
- and₂-lemma₁ (inl ⋆) y       = λ ()
- and₂-lemma₁ (inr ⋆) (inl ⋆) = λ ()
+ and₂-lemma₁ (inl ⋆) y       = 𝟘-elim
+ and₂-lemma₁ (inr ⋆) (inl ⋆) = 𝟘-elim
  and₂-lemma₁ (inr ⋆) (inr ⋆) = λ { ⋆ → ⋆}
 
  and₂-lemma₂ : (x y : 𝟚 𝓤) → (ℬ𝟎 [ and₂ x y ] ≤[ poset-of (𝟎-𝔽𝕣𝕞 pe) ] ℬ𝟎 [ y ]) holds
- and₂-lemma₂ (inl ⋆) y       = λ ()
- and₂-lemma₂ (inr ⋆) (inl ⋆) = λ ()
+ and₂-lemma₂ (inl ⋆) y       = 𝟘-elim
+ and₂-lemma₂ (inr ⋆) (inl ⋆) = 𝟘-elim
  and₂-lemma₂ (inr ⋆) (inr ⋆) = λ { ⋆ → ⋆}
 
  open Meets (λ x y → x ≤[ poset-of (𝟎-𝔽𝕣𝕞 pe) ] y) hiding (is-top)

@@ -1,7 +1,7 @@
 Martin Escardo, 24th January 2019.
 With several additions after that, including by Tom de Jong.
 
-Voedvodsky (Types'2011) considered resizing rules for a type theory
+Voevodsky (Types'2011) considered resizing rules for a type theory
 for univalent foundations. These rules govern the syntax of the formal
 system, and hence are of a meta-mathematical nature.
 
@@ -1247,5 +1247,23 @@ WEM-gives-that-negated-types-are-small {𝓤} {𝓥} fe wem X =
          (pointed-props-are-singletons
            (three-negations-imply-one h)
            (negations-are-props fe))
+
+\end{code}
+
+Added by Martin Escardo 3rd December 2026.
+
+Under propositional resizing, sets are locally small, and hence it is
+consistent that all sets are locally small.
+
+
+\begin{code}
+
+propositional-resizing-gives-that-sets-are-locally-small
+ : propositional-resizing 𝓤 𝓥
+ → (X : 𝓤 ̇ )
+ → is-set X
+ → X is-locally 𝓥 small
+propositional-resizing-gives-that-sets-are-locally-small ρ X X-is-set x y =
+ ρ (x ＝ y) X-is-set
 
 \end{code}

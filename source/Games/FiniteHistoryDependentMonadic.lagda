@@ -24,7 +24,7 @@ game is the same. See [1] for background.
 The main examples of 𝓣 we have in mind are the powerset monad (for the
 Herbrand Functional Interpretation [2]), probability distribution
 monads (for mixed strategies) and the reader monad (for alpha-beta
-pruning in the file Games.alpha-beta).
+pruning in the file deprecated.alpha-beta).
 
 [1] M. Escardo and P. Oliva.
     Higher-order Games with Dependent Types (2023)
@@ -386,9 +386,9 @@ T-selection-strategy-lemma ext-const {X ∷ Xf} εt@(ε :: εf) ϕt@(ϕ :: ϕf) 
   p : X → T R
   p x = mapᵀ (subpred q x) (T-strategic-path (σf x))
 
-  I = λ x → α-curryᵀ q x (T-strategic-path (σf x)) ＝⟨refl⟩
-            α-extᵀ (subpred q x) (T-strategic-path (σf x)) ＝⟨refl⟩
-            α (mapᵀ (subpred q x) (T-strategic-path (σf x))) ∎
+  I = λ (x : X) → α-curryᵀ q x (T-strategic-path (σf x)) ＝⟨refl⟩
+                  α-extᵀ (subpred q x) (T-strategic-path (σf x)) ＝⟨refl⟩
+                  α (mapᵀ (subpred q x) (T-strategic-path (σf x))) ∎
 
   have-a' : α (extᵀ p (ε p)) ＝ ϕ (α ∘ p)
   have-a' = a p

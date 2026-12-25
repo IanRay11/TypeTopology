@@ -12,6 +12,7 @@ import Ordinals.ArithmeticReflection          -- by [2]
 import Ordinals.BoundedOperations             -- by [2]
 import Ordinals.BrouwerCodes
 import Ordinals.BrouwerCodesDiscreteAndCompactInterpretations
+import Ordinals.BrouwerCodesGiveStoneTypes
 import Ordinals.BrouwerCodesInterpretations
 import Ordinals.BrouwerCodesIntoInductiveRecursiveCodes
 import Ordinals.BrouwerCodesVariationInterpretations
@@ -27,6 +28,8 @@ import Ordinals.Exponentiation.index          -- by [2]
 import Ordinals.FailureOfTotalSeparatedness
 import Ordinals.FailureOfTrichotomy
 import Ordinals.Fin                           -- by [5] with additions by [2]
+import Ordinals.GroupStructureGivesEM
+import Ordinals.Hessenberg                    -- by [3]
 import Ordinals.IdentifyingEquivalentOrdinals -- by [3]
 import Ordinals.Indecomposable
 import Ordinals.InductiveRecursiveCodesInterpretations
@@ -41,12 +44,15 @@ import Ordinals.MultiplicationProperties      -- by [2]
 import Ordinals.NotationInterpretation
 import Ordinals.Notions
 import Ordinals.Omega                         -- by [2]
+import Ordinals.OperationsByCases             -- by [3]
 import Ordinals.OrdinalOfOrdinals
 import Ordinals.OrdinalOfOrdinalsInfima       -- by [6]
 import Ordinals.OrdinalOfOrdinalsSuprema      -- by [3]
 import Ordinals.OrdinalOfTruthValues
 import Ordinals.Propositions
 import Ordinals.ShulmanTaboo
+import Ordinals.SimulationsLowerSets          -- by [3]
+import Ordinals.SupremaPreservation           -- by [3]
 import Ordinals.SupSum
 import Ordinals.Taboos                        -- by [3]
 import Ordinals.ToppedArithmetic

@@ -1,3 +1,5 @@
+Martin Escardo, 2024-2026, and Tom de Jong, 2026.
+
 We use this directory to include examples for discussion or
 illustration.
 
@@ -15,6 +17,7 @@ import gist.Ackermann
 import gist.DependentlyTypedTensors
 import gist.Hydra                         -- by Alice Laroche
 import gist.InjectivesVersusAlgebras
+import gist.InjectivityAndGroupStructure
 import gist.IntervalObject
 import gist.MajoritiesOnlyActOnSets
 import gist.ThereAreNoHigherSemilattices

@@ -51,10 +51,14 @@ open import Ordinals.Underlying
   f = ⌜ 𝟘-lneutral ⌝
 
   f-preserves-order : (x y : 𝟘 + ⟨ α ⟩) → x ≺⟨ 𝟘ₒ +ₒ α ⟩ y → f x ≺⟨ α ⟩ f y
-  f-preserves-order (inr x) (inr y) l = l
+  f-preserves-order (inl x)  y       l = 𝟘-elim x
+  f-preserves-order (inr x) (inl y)  l = 𝟘-elim y
+  f-preserves-order (inr x) (inr y)  l = l
 
   f-reflects-order : (x y : 𝟘 + ⟨ α ⟩) → f x ≺⟨ α ⟩ f y → x ≺⟨ 𝟘ₒ +ₒ α ⟩ y
-  f-reflects-order (inr x) (inr y) l = l
+  f-reflects-order (inl x)  y       l = 𝟘-elim x
+  f-reflects-order (inr x) (inl y)  l = 𝟘-elim y
+  f-reflects-order (inr x) (inr y)  l = l
 
 
   h : (𝟘ₒ +ₒ α) ≃ₒ α
@@ -69,9 +73,13 @@ open import Ordinals.Underlying
 
   f-preserves-order : is-order-preserving (α  +ₒ 𝟘ₒ) α f
   f-preserves-order (inl x) (inl y) l = l
+  f-preserves-order (inl x) (inr y) l = 𝟘-elim y
+  f-preserves-order (inr x)  y      l = 𝟘-elim x
 
   f-reflects-order : is-order-reflecting (α  +ₒ 𝟘ₒ) α f
   f-reflects-order (inl x) (inl y) l = l
+  f-reflects-order (inl x) (inr y) l = 𝟘-elim y
+  f-reflects-order (inr x)  y      l = 𝟘-elim x
 
 
   h : (α +ₒ 𝟘ₒ) ≃ₒ α
@@ -90,6 +98,8 @@ open import Ordinals.Underlying
   f-preserves-order (inl (inr x)) (inl (inr y)) l = l
   f-preserves-order (inl (inl x)) (inr y)       l = l
   f-preserves-order (inl (inr x)) (inr y)       l = l
+  f-preserves-order (inl (inr x)) (inl (inl y)) l = 𝟘-elim l
+  f-preserves-order (inr x)       (inl y)       l = 𝟘-elim l
   f-preserves-order (inr x)       (inr y)       l = l
 
 
@@ -99,6 +109,7 @@ open import Ordinals.Underlying
   f-reflects-order (inl (inr x)) (inl (inr y)) l = l
   f-reflects-order (inl (inl x)) (inr y)       l = l
   f-reflects-order (inl (inr x)) (inr y)       l = l
+  f-reflects-order (inl (inr x)) (inl (inl y)) l = 𝟘-elim l
   f-reflects-order (inr x)       (inl (inl y)) l = l
   f-reflects-order (inr x)       (inl (inr y)) l = l
   f-reflects-order (inr x)       (inr y)       l = l
@@ -121,12 +132,14 @@ open import Ordinals.Underlying
 
   g :  ⟨ δ ⟩ → ⟨ γ ⟩
   g (inl x , l) = x , l
+  g (inr x , l) = 𝟘-elim l
 
   η : g ∘ f ∼ id
   η u = refl
 
   ε : f ∘ g ∼ id
   ε (inl x , l) = refl
+  ε (inr x , l) = 𝟘-elim l
 
   f-is-equiv : is-equiv f
   f-is-equiv = qinvs-are-equivs f (g , η , ε)
@@ -137,6 +150,8 @@ open import Ordinals.Underlying
 
   g-is-order-preserving : is-order-preserving δ γ g
   g-is-order-preserving (inl x , _) (inl x' , _) l = l
+  g-is-order-preserving (inl x , _) (inr x' , m) l = 𝟘-elim m
+  g-is-order-preserving (inr x , m)  y           l = 𝟘-elim m
 
   h : γ ＝ δ
   h = eqtoidₒ (ua 𝓤) fe' γ δ
@@ -175,11 +190,13 @@ open import Ordinals.Underlying
   f-is-order-preserving : is-order-preserving γ δ f
   f-is-order-preserving (inl _) (inl _) l = l
   f-is-order-preserving (inl _) (inr _) l = l
+  f-is-order-preserving (inr _) (inl _) l = 𝟘-elim l
   f-is-order-preserving (inr _) (inr _) l = l
 
   g-is-order-preserving : is-order-preserving δ γ g
   g-is-order-preserving (inl _ , _) (inl _ , _) l = l
   g-is-order-preserving (inl _ , _) (inr _ , _) l = l
+  g-is-order-preserving (inr _ , _) (inl _ , _) l = 𝟘-elim l
   g-is-order-preserving (inr _ , _) (inr _ , _) l = l
 
   h : γ ＝ δ
@@ -256,10 +273,12 @@ above.
   g-order-pres : is-order-preserving (α +ₒ β) (α +ₒ γ) g
   g-order-pres (inl a) (inl a') l = l
   g-order-pres (inl a) (inr b)  l = l
+  g-order-pres (inr b) (inl a)  l = 𝟘-elim l
   g-order-pres (inr b) (inr b') l =
    simulations-are-order-preserving β γ f f-sim b b' l
   g-init-seg : is-initial-segment (α +ₒ β) (α +ₒ γ) g
   g-init-seg (inl a) (inl a') l = inl a' , l , refl
+  g-init-seg (inl a) (inr b)  l = 𝟘-elim l
   g-init-seg (inr b) (inl a)  l = inl a , ⋆ , refl
   g-init-seg (inr b) (inr b') l =
    inr (pr₁ I) , pr₁ (pr₂ I) , ap inr (pr₂ (pr₂ I))
@@ -268,6 +287,8 @@ above.
      I = simulations-are-initial-segments β γ f f-sim b b' l
 
 \end{code}
+
+End of addition.
 
 TODO. Find better names for the following lemmas.
 
@@ -460,6 +481,8 @@ initial-segment-of-least-element-is-𝟘ₒ α a a-is-least =
 
 \end{code}
 
+End of addition.
+
 Originally added 21st April 2022 by Martín Escardó.
 Moved up here on 27th May 2024 by Tom de Jong.
 
@@ -503,7 +526,19 @@ successor-increasing α = inr ⋆ , ((successor-lemma-right α)⁻¹)
 
 \end{code}
 
-Added on 24th May 2024 by Tom de Jong.
+Added 26 September 2025 by Fredrik Nordvall Forsberg.
+
+\begin{code}
+
+𝟚ₒ-is-not-𝟙ₒ : 𝟚ₒ {𝓤} ≠ 𝟙ₒ {𝓤}
+𝟚ₒ-is-not-𝟙ₒ p = 𝟘ₒ-is-not-𝟙ₒ (+ₒ-left-cancellable 𝟙ₒ 𝟙ₒ 𝟘ₒ p' ⁻¹)
+ where
+  p' : 𝟚ₒ ＝ 𝟙ₒ +ₒ 𝟘ₒ
+  p' = p ∙ 𝟘ₒ-right-neutral 𝟙ₒ ⁻¹
+
+\end{code}
+
+Added 24th May 2024 and 16th November 2026 by Tom de Jong.
 
 \begin{code}
 
@@ -520,9 +555,19 @@ upper-bound-of-successors-of-initial-segments α a = to-⊴ ((α ↓ a) +ₒ �
     e₂ = iterated-↓ α a b l
   I (inr ⋆) = a , successor-lemma-right (α ↓ a)
 
+⊲-gives-successor-⊴ : (α β : Ordinal 𝓤) → α ⊲ β → α +ₒ 𝟙ₒ ⊴ β
+⊲-gives-successor-⊴ α β (b , refl) =
+ upper-bound-of-successors-of-initial-segments β b
+
+successor-⊴-gives-⊲ : (α β : Ordinal 𝓤) → α +ₒ 𝟙ₒ ⊴ β → α ⊲ β
+successor-⊴-gives-⊲ α β 𝕗@(f , f-sim) = f (inr ⋆) ,
+ (α                 ＝⟨ (successor-lemma-right α) ⁻¹ ⟩
+  (α +ₒ 𝟙ₒ) ↓ inr ⋆ ＝⟨ simulations-preserve-↓ (α +ₒ 𝟙ₒ) β 𝕗 (inr ⋆) ⟩
+  β ↓ f (inr ⋆)     ∎)
+
 \end{code}
 
-End of addition.
+End of additions.
 
 Classically, if α ≼ β then there is (a necessarily unique) γ with
 α +ₒ γ ＝ β. But this not necessarily the case constructively. For
@@ -686,6 +731,8 @@ left-preserves-least : (α β : Ordinal 𝓤)
                      → (a₀ : ⟨ α ⟩) → is-least α a₀ → is-least (α +ₒ β) (inl a₀)
 left-preserves-least α β a₀ a₀-least (inl x) (inl u) l = a₀-least x u l
 left-preserves-least α β a₀ a₀-least (inr x) (inl u) l = ⋆
+left-preserves-least α β a₀ a₀-least (inl x) (inr u) l = 𝟘-elim l
+left-preserves-least α β a₀ a₀-least (inr x) (inr u) l = 𝟘-elim l
 
 \end{code}
 
@@ -708,7 +755,7 @@ module _ {𝓤 : Universe} where
  ⊴-add-taboo (f , s) = VI
   where
    I : is-least (𝟙ₒ +ₒ Ωₒ) (inl ⋆)
-   I = left-preserves-least 𝟙ₒ Ωₒ ⋆ (λ ⋆ ⋆ ())
+   I = left-preserves-least 𝟙ₒ Ωₒ ⋆ (λ ⋆ ⋆ p → 𝟘-elim p)
 
    II : f ⊥ ＝ inl ⋆
    II = simulations-preserve-least Ωₒ (𝟙ₒ +ₒ Ωₒ) ⊥ (inl ⋆) f s ⊥-is-least I
@@ -782,6 +829,7 @@ succₒ-reflects-⊴ α β (f , i , p) = g , j , q
     I = i (inl x) (inl y) m
 
     II : type-of I → Σ x' ꞉ ⟨ α ⟩ , (x' ≺⟨ α ⟩ x) × (g x' ＝ y)
+    II (inr x' , n , e) = 𝟘-elim n
     II (inl x' , n , e) = x' , n , inl-lc (inl (g x') ＝⟨ (ϕ x')⁻¹ ⟩
                                            f (inl x') ＝⟨ e ⟩
                                            inl y      ∎)
@@ -807,70 +855,110 @@ TODO. Actually (α +ₒ 𝟙ₒ) ⊴ (β +ₒ 𝟙ₒ) is equivalent to
 This condition in turn implies α ⊴ β (and is equivalent to α ⊴ β under
 excluded middle).
 
-However, the successor function does not preserve _⊴_ in general:
+However, the successor function does not preserve _⊴_ in general, as
+shown below.
+
+Modified on 13 November 2026 by Tom de Jong to
+* strengthen the conclusion from WEM to EM, and
+* separately record the construction for future reference.
 
 \begin{code}
+
+succ-of-prop-taboo : (P : 𝓤 ̇ ) (isp : is-prop P)
+                   → prop-ordinal P isp +ₒ 𝟙ₒ ⊴ 𝟚ₒ
+                   → P + ¬ P
+succ-of-prop-taboo P isp 𝕗@(f , f-sim) = IV (f (inr ⋆)) I
+ where
+  Pₒ = prop-ordinal P isp
+
+  I = Pₒ                 ＝⟨ (𝟘ₒ-right-neutral Pₒ) ⁻¹ ⟩
+      Pₒ +ₒ 𝟘ₒ           ＝⟨ ap (Pₒ +ₒ_) (𝟙ₒ-↓ ⁻¹) ⟩
+      Pₒ +ₒ (𝟙ₒ ↓ ⋆)     ＝⟨ +ₒ-↓-right ⋆ ⟩
+      (Pₒ +ₒ 𝟙ₒ) ↓ inr ⋆ ＝⟨ simulations-preserve-↓ (Pₒ +ₒ 𝟙ₒ) 𝟚ₒ 𝕗 (inr ⋆) ⟩
+      𝟚ₒ ↓ f (inr ⋆)     ∎
+
+  II : Pₒ ＝ 𝟙ₒ → P
+  II e = Idtofunₒ (e ⁻¹) ⋆
+
+  III : Pₒ ＝ 𝟘ₒ → ¬ P
+  III e p = 𝟘-elim (Idtofunₒ e p)
+
+  IV : (x : ⟨ 𝟚ₒ ⟩) → Pₒ ＝ (𝟚ₒ ↓ x) → P + ¬ P
+  IV (inl ⋆) e = inr (III (e ∙ e'))
+   where
+    e' = 𝟚ₒ ↓ inl ⋆ ＝⟨ (+ₒ-↓-left ⋆) ⁻¹ ⟩
+         𝟙ₒ ↓ ⋆     ＝⟨ 𝟙ₒ-↓ ⟩
+         𝟘ₒ         ∎
+  IV (inr ⋆) e = inl (II (e ∙ e'))
+   where
+    e' = 𝟚ₒ ↓ inr ⋆     ＝⟨ (+ₒ-↓-right ⋆) ⁻¹ ⟩
+         𝟙ₒ +ₒ (𝟙ₒ ↓ ⋆) ＝⟨ ap (𝟙ₒ +ₒ_) 𝟙ₒ-↓ ⟩
+         𝟙ₒ +ₒ 𝟘ₒ       ＝⟨ 𝟘ₒ-right-neutral 𝟙ₒ ⟩
+         𝟙ₒ             ∎
 
 succ-not-necessarily-monotone : ((α β : Ordinal 𝓤)
                                       → α ⊴ β
                                       → (α +ₒ 𝟙ₒ) ⊴ (β +ₒ 𝟙ₒ))
-                              → typal-WEM 𝓤
-succ-not-necessarily-monotone {𝓤} ϕ = XII
- where
-  module _ (P : 𝓤 ̇ ) (isp : is-prop P) where
-   α : Ordinal 𝓤
-   α = prop-ordinal P isp
-
-   I :  (α +ₒ 𝟙ₒ) ⊴ 𝟚ₒ
-   I = ϕ α 𝟙ₒ l
-    where
-     l : α ⊴ 𝟙ₒ
-     l = unique-to-𝟙 ,
-         (λ x y (l : y ≺⟨ 𝟙ₒ ⟩ ⋆) → 𝟘-elim l) ,
-         (λ x y l → l)
-
-   II : type-of I → ¬ P + ¬¬ P
-   II (f , f-is-initial , f-is-order-preserving) = III (f (inr ⋆)) refl
-    where
-     III : (y : ⟨ 𝟚ₒ ⟩) → f (inr ⋆) ＝ y → ¬ P + ¬¬ P
-     III (inl ⋆) e = inl VII
-      where
-       IV : (p : P) → f (inl p) ≺⟨ 𝟚ₒ ⟩ f (inr ⋆)
-       IV p = f-is-order-preserving (inl p) (inr ⋆) ⋆
-
-       V : (p : P) → f (inl p) ≺⟨ 𝟚ₒ ⟩ inl ⋆
-       V p = transport (λ - → f (inl p) ≺⟨ 𝟚ₒ ⟩ -) e (IV p)
-
-       VI : (z : ⟨ 𝟚ₒ ⟩) → ¬ (z ≺⟨ 𝟚ₒ ⟩ inl ⋆)
-       VI (inl ⋆) l = 𝟘-elim l
-       VI (inr ⋆) l = 𝟘-elim l
-
-       VII : ¬ P
-       VII p = VI (f (inl p)) (V p)
-     III (inr ⋆) e = inr IX
-      where
-       VIII : Σ x' ꞉ ⟨ α +ₒ 𝟙ₒ ⟩ , (x' ≺⟨ α +ₒ 𝟙ₒ ⟩ inr ⋆) × (f x' ＝ inl ⋆)
-       VIII = f-is-initial
-               (inr ⋆)
-               (inl ⋆)
-               (transport⁻¹ (λ - → inl ⋆ ≺⟨ 𝟚ₒ ⟩ -) e ⋆)
-
-       IX : ¬¬ P
-       IX u = XI
-        where
-         X : ∀ x' → ¬ (x' ≺⟨ α +ₒ 𝟙ₒ ⟩ inr ⋆)
-         X (inl p) l = u p
-         X (inr ⋆) l = 𝟘-elim l
-
-         XI : 𝟘
-         XI = X (pr₁ VIII) (pr₁ (pr₂ VIII))
-
-  XII : typal-WEM 𝓤
-  XII = WEM-gives-typal-WEM fe' (λ P isp → II P isp (I P isp))
+                              → EM 𝓤
+succ-not-necessarily-monotone {𝓤} ϕ P isp =
+ succ-of-prop-taboo P isp (ϕ (prop-ordinal P isp) 𝟙ₒ (prop-ordinal-⊴-𝟙ₒ isp))
 
 \end{code}
 
-TODO. Also the implication α ⊲ β → (α +ₒ 𝟙ₒ) ⊲ (β +ₒ 𝟙ₒ) fails in general.
+Also the implication α ⊲ β → (α +ₒ 𝟙ₒ) ⊲ (β +ₒ 𝟙ₒ) fails in general.
+
+Added 19 November 2026 by Tom de Jong. We formalize a proof of the above.
+
+\begin{code}
+
+successor-is-order-preserving-gives-EM
+ : ((α β : Ordinal 𝓤) → α ⊲ β → α +ₒ 𝟙ₒ ⊲ β +ₒ 𝟙ₒ) → EM 𝓤
+successor-is-order-preserving-gives-EM h P i = uncurry II (h α β I)
+ where
+  Pₒ = prop-ordinal P i
+  α = Pₒ
+  β = α +ₒ 𝟙ₒ +ₒ Pₒ
+
+  I : α ⊲ β
+  I = (inl (inr ⋆) , (e ⁻¹))
+   where
+    e = β ↓ inl (inr ⋆)   ＝⟨ (+ₒ-↓-left (inr ⋆)) ⁻¹ ⟩
+        (α +ₒ 𝟙ₒ) ↓ inr ⋆ ＝⟨ successor-lemma-right α ⟩
+        α                 ∎
+
+  eq₁ : (p : P) → α ＝ 𝟙ₒ
+  eq₁ = holds-gives-equal-𝟙ₒ i
+  eq₂ : (p : P) → β ＝ 𝟚ₒ +ₒ 𝟙ₒ
+  eq₂ p = ap (λ - → (- +ₒ 𝟙ₒ) +ₒ -) (holds-gives-equal-𝟙ₒ i p)
+
+  II : (y : ((P + 𝟙) + P) + 𝟙) → α +ₒ 𝟙ₒ ＝ (β +ₒ 𝟙ₒ) ↓ y
+     → P + ¬ P
+  II (inl (inl (inl p))) e = inl p
+  II (inl (inr p))       e = inl p
+  II (inl (inl (inr ⋆))) e = inr ν
+   where
+    e' = α +ₒ 𝟙ₒ                       ＝⟨ e ⟩
+         (β +ₒ 𝟙ₒ) ↓ inl (inl (inr ⋆)) ＝⟨ +ₒ-↓-left (inl (inr ⋆)) ⁻¹ ⟩
+         β ↓ (inl (inr ⋆))             ＝⟨ (+ₒ-↓-left (inr ⋆)) ⁻¹ ⟩
+         (α +ₒ 𝟙ₒ) ↓ inr ⋆             ＝⟨ successor-lemma-right α ⟩
+         α                             ∎
+    ν : ¬ P
+    ν p = +disjoint (transport⁻¹ is-prop (ap ⟨_⟩ e') i (inl p) (inr ⋆))
+  II (inr ⋆)             e = inr ν
+   where
+    ν : ¬ P
+    ν p = 𝟚ₒ-is-not-𝟙ₒ ((+ₒ-left-cancellable 𝟙ₒ 𝟙ₒ 𝟚ₒ e') ⁻¹)
+     where
+      e' = 𝟙ₒ +ₒ 𝟙ₒ          ＝⟨ ap (_+ₒ 𝟙ₒ) ((eq₁ p) ⁻¹) ⟩
+           α +ₒ 𝟙ₒ           ＝⟨ e ⟩
+           (β +ₒ 𝟙ₒ) ↓ inr ⋆ ＝⟨ successor-lemma-right β ⟩
+           β                 ＝⟨ eq₂ p ⟩
+           𝟚ₒ +ₒ 𝟙ₒ          ＝⟨ +ₒ-assoc 𝟙ₒ 𝟙ₒ 𝟙ₒ ⟩
+           𝟙ₒ +ₒ 𝟚ₒ          ∎
+
+\end{code}
+
+End of addition.
 
 \begin{code}
 
@@ -928,27 +1016,28 @@ module _ (pt : propositional-truncations-exist)
  open suprema pt sr
  open PropositionalTruncation pt
 
- +ₒ-preserves-inhabited-suprema : (α : Ordinal 𝓤) {I : 𝓤 ̇ } (β : I → Ordinal 𝓤)
-                                → ∥ I ∥
-                                → α +ₒ sup β ＝ sup (λ i → α +ₒ β i)
- +ₒ-preserves-inhabited-suprema α {I} β =
-  ∥∥-rec (the-type-of-ordinals-is-a-set (ua _) fe')
-         (λ i₀ → ⊴-antisym _ _ (≼-gives-⊴ _ _ (⦅1⦆ i₀)) ⦅2⦆)
+ +ₒ-preserves-inhabited-suprema
+  : (α : Ordinal 𝓤) → {I : 𝓤 ̇ } → ∥ I ∥ → (β : I → Ordinal 𝓤)
+  → α +ₒ sup β ＝ sup (λ i → α +ₒ β i)
+ +ₒ-preserves-inhabited-suprema {𝓤} α {I} =
+  ∥∥-rec (Π-is-prop fe' (λ β → the-type-of-ordinals-is-a-set (ua 𝓤) fe'))
+         (λ i₀ β → ⊴-antisym _ _ (≼-gives-⊴ _ _ (⦅1⦆ i₀ β)) (⦅2⦆ β))
    where
-    ⦅2⦆ : sup (λ i → α +ₒ β i) ⊴ (α +ₒ sup β)
-    ⦅2⦆ = sup-is-lower-bound-of-upper-bounds (λ i → α +ₒ β i) (α +ₒ sup β) ⦅2⦆'
-     where
-      ⦅2⦆' : (i : I) → (α +ₒ β i) ⊴ (α +ₒ sup β)
-      ⦅2⦆' i = +ₒ-right-monotone-⊴ α (β i) (sup β) (sup-is-upper-bound β i)
+    ⦅2⦆ : (β : I → Ordinal 𝓤) → sup (λ i → α +ₒ β i) ⊴ (α +ₒ sup β)
+    ⦅2⦆ β =
+     sup-is-lower-bound-of-upper-bounds (λ i → α +ₒ β i) (α +ₒ sup β) ⦅2⦆'
+      where
+       ⦅2⦆' : (i : I) → (α +ₒ β i) ⊴ (α +ₒ sup β)
+       ⦅2⦆' i = +ₒ-right-monotone-⊴ α (β i) (sup β) (sup-is-upper-bound β i)
 
-    ⦅1⦆ : I → (α +ₒ sup β) ≼ sup (λ i → α +ₒ β i)
-    ⦅1⦆ i₀ _ (inl a , refl) =
+    ⦅1⦆ : I → (β : I → Ordinal 𝓤) → (α +ₒ sup β) ≼ sup (λ i → α +ₒ β i)
+    ⦅1⦆ i₀ β _ (inl a , refl) =
      transport (_⊲ sup (λ i → α +ₒ β i))
                (+ₒ-↓-left a)
                (⊲-⊴-gives-⊲ (α ↓ a) (α +ₒ β i₀) (sup (λ i → α +ₒ β i))
                 (inl a , +ₒ-↓-left a)
                 (sup-is-upper-bound (λ i → α +ₒ β i) i₀))
-    ⦅1⦆ i₀ _ (inr s , refl) =
+    ⦅1⦆ i₀ β _ (inr s , refl) =
      transport (_⊲ sup (λ i → α +ₒ β i))
                (+ₒ-↓-right s)
                (∥∥-rec (⊲-is-prop-valued _ _) ⦅1⦆'
@@ -965,48 +1054,12 @@ module _ (pt : propositional-truncations-exist)
 
 \end{code}
 
-Constructively, these equations do not fully characterize ordinal addition, at
-least not as far as we know. If addition preserved *all* suprema, then,
-expressing the ordinal β as a supremum via the result given below, we would have
-the recursive equation
-  α +ₒ β ＝ α +ₒ sup (λ b → (B ↓ b) +ₒ 𝟙ₒ)
-         ＝ sup (λ b → α +ₒ ((B ↓ b) +ₒ 𝟙ₒ))
-         ＝ sup (λ b → (α +ₒ (B ↓ b)) +ₒ 𝟙ₒ)
-which would ensure that there is a unique operation satisfying the above
-equations for successors and suprema. The problem is that constructively we
-cannot, in general, make a case distinction on whether β is zero or not.
+In the file OperationsByCases, the above properties of addition — 𝟘ₒ being the
+neutral element, commutation with successor, and preservation of inhabited
+suprema — are shown to uniquely characterize addition.
 
-In contrast, multiplication behaves differently and is uniquely characterized by
-similar equations since it does preserve all suprema, see
-MultiplicationProperties.
-
-Added 14 February 2025 by Tom de Jong.
-
-However, we could reformulate the equations for addition to the classically
-equivalent set of equations:
-
-  α +ₒ (β +ₒ 𝟙ₒ) ＝ (α +ₒ βₒ) +ₒ 𝟙ₒ
-  α +ₒ (sup β)   ＝ α ∨ sup (λ i → α +ₒ β i)
-
-for all families β : I → Ord without any inhabitedness condition on the index
-type I.
-
-Note that the equation α +ₒ 𝟘ₒ = α follows by taking the empty family in the
-supremum equation.
-
-These reformulated equations have the benefit that they uniquely characterize
-addition via the recursive equation
-  α +ₒ β ＝ α +ₒ sup (λ b → (B ↓ b) +ₒ 𝟙ₒ)
-         ＝ α ∨ sup (λ b → α +ₒ ((B ↓ b) +ₒ 𝟙ₒ))
-         ＝ α ∨ sup (λ b → (α +ₒ (B ↓ b)) +ₒ 𝟙ₒ)
-which also gives a construction of addition via transfinite recursion.
-
-I first realized this in the context of ordinal exponentiation, cf.
-Ordinals.Exponentiation.Specification.
-
-
-Added 24th May 2024 by Tom de Jong.
-Every ordinal is the supremum of the successors of its initial segments.
+A crucial ingredient in proving that is the following observation:
+every ordinal is the supremum of the successors of its initial segments.
 
 \begin{code}
 
@@ -1036,146 +1089,6 @@ Every ordinal is the supremum of the successors of its initial segments.
 
 \end{code}
 
-Added 14 July 2024.
-
-We prove that α +ₒ (sup β) ＝ α ∨ sup (λ i → α +ₒ β i), but we formulate the RHS
-as a single supremum by indexing over 𝟙 + I instead, sending inl ⋆ to α.
-
-\begin{code}
-
- +ₒ-preserves-suprema-up-to-join
-  : (α : Ordinal 𝓤) (I : 𝓤 ̇ ) (β : I → Ordinal 𝓤)
-  → α +ₒ sup β ＝ sup (cases (λ ⋆ → α) (λ i → α +ₒ β i))
- +ₒ-preserves-suprema-up-to-join {𝓤} α I β =
-  ⊴-antisym (α +ₒ sup β) (sup F) ⦅1⦆ ⦅2⦆
-   where
-    F : 𝟙 {𝓤} + I → Ordinal 𝓤
-    F = cases (λ _ → α) (λ i → α +ₒ β i)
-
-    ⦅1⦆ : α +ₒ sup β ⊴ sup F
-    ⦅1⦆ = to-⊴ (α +ₒ sup β) (sup F) h
-     where
-      h : (z : ⟨ α +ₒ sup β ⟩)
-        → (α +ₒ sup β) ↓ z ⊲ sup F
-      h (inl a) = (s , (α +ₒ sup β ↓ inl a ＝⟨ (+ₒ-↓-left a) ⁻¹ ⟩
-                        α ↓ a              ＝⟨ e ⟩
-                        sup F ↓ s          ∎))
-       where
-        s : ⟨ sup F ⟩
-        s = [ α , sup F ]⟨ sup-is-upper-bound F (inl ⋆) ⟩ a
-        e = (initial-segment-of-sup-at-component F (inl ⋆) a) ⁻¹
-      h (inr y) =
-       ∥∥-rec
-        (⊲-is-prop-valued (α +ₒ sup β ↓ inr y) (sup F))
-        g
-        (initial-segment-of-sup-is-initial-segment-of-some-component β y)
-       where
-        g : (Σ i ꞉ I , Σ x ꞉ ⟨ β i ⟩ , sup β ↓ y ＝ β i ↓ x)
-          → α +ₒ sup β ↓ inr y ⊲ sup F
-        g (i , x , e) = s , ((α +ₒ sup β) ↓ inr y ＝⟨ (+ₒ-↓-right y) ⁻¹ ⟩
-                             α +ₒ (sup β ↓ y)     ＝⟨ ap (α +ₒ_) e ⟩
-                             α +ₒ (β i ↓ x)       ＝⟨ +ₒ-↓-right x ⟩
-                             (α +ₒ β i) ↓ inr x   ＝⟨ e' ⟩
-                             sup F ↓ s            ∎)
-         where
-          s : ⟨ sup F ⟩
-          s = [ F (inr i) , sup F ]⟨ sup-is-upper-bound F (inr i) ⟩ (inr x)
-          e' = (initial-segment-of-sup-at-component F (inr i) (inr x)) ⁻¹
-
-    ⦅2⦆ : sup F ⊴ α +ₒ sup β
-    ⦅2⦆ = sup-is-lower-bound-of-upper-bounds F (α +ₒ sup β) h
-     where
-      h : (x : 𝟙 + I) → F x ⊴ α +ₒ sup β
-      h (inl ⋆) = +ₒ-left-⊴ α (sup β)
-      h (inr i) = +ₒ-right-monotone-⊴ α (β i) (sup β) (sup-is-upper-bound β i)
-
-\end{code}
-
-Added 22 July 2025 by Tom de Jong.
-
-The above, together with +ₒ-commutes-with-successor, uniquely determines
-addition of ordinals, see also the comment dated 14 February 2025.
-
-\begin{code}
-
- private
-  successor-equation : (Ordinal 𝓤 → Ordinal 𝓤 → Ordinal 𝓤) → 𝓤 ⁺ ̇
-  successor-equation {𝓤} _⊕_ =
-   (α β : Ordinal 𝓤) → α ⊕ (β +ₒ 𝟙ₒ) ＝ (α ⊕ β) +ₒ 𝟙ₒ
-
-  suprema-equation : (Ordinal 𝓤 → Ordinal 𝓤 → Ordinal 𝓤) → 𝓤 ⁺ ̇
-  suprema-equation {𝓤} _⊕_ =
-   (α : Ordinal 𝓤) (I : 𝓤 ̇ ) (β : I → Ordinal 𝓤)
-    → α ⊕ (sup β) ＝ sup (cases (λ (_ : 𝟙{𝓤}) → α) (λ i → α ⊕ β i))
-
-  recursive-equation : (Ordinal 𝓤 → Ordinal 𝓤 → Ordinal 𝓤) → 𝓤 ⁺ ̇
-  recursive-equation {𝓤} _⊕_ =
-   (α β : Ordinal 𝓤)
-     → α ⊕ β ＝ sup (cases (λ (_ : 𝟙{𝓤}) → α) (λ b → (α ⊕ (β ↓ b)) +ₒ 𝟙ₒ))
-
-  successor-and-suprema-equations-give-recursive-equation
-   : (_⊕_ : Ordinal 𝓤 → Ordinal 𝓤 → Ordinal 𝓤)
-   → successor-equation _⊕_
-   → suprema-equation _⊕_
-   → recursive-equation _⊕_
-  successor-and-suprema-equations-give-recursive-equation
-   {𝓤} _⊕_ ⊕-succ ⊕-sup α β =
-    α ⊕ β                                             ＝⟨ I   ⟩
-    (α ⊕ sup (λ b → (β ↓ b) +ₒ 𝟙ₒ))                   ＝⟨ II  ⟩
-    sup (cases (λ ⋆ → α) (λ b → α ⊕ ((β ↓ b) +ₒ 𝟙ₒ))) ＝⟨ III ⟩
-    sup (cases (λ ⋆ → α) (λ b → (α ⊕ (β ↓ b)) +ₒ 𝟙ₒ)) ∎
-     where
-      I   = ap (α ⊕_) (supremum-of-successors-of-initial-segments β)
-      II  = ⊕-sup α ⟨ β ⟩ (λ b → (β ↓ b) +ₒ 𝟙ₒ)
-      III = ap (λ - → sup (cases (λ (_ : 𝟙{𝓤}) → α) -))
-               (dfunext fe' (λ b → ⊕-succ α (β ↓ b)))
-
- +ₒ-recursive-equation : recursive-equation {𝓤} _+ₒ_
- +ₒ-recursive-equation =
-  successor-and-suprema-equations-give-recursive-equation
-    _+ₒ_ +ₒ-commutes-with-successor +ₒ-preserves-suprema-up-to-join
-
- +ₒ-is-uniquely-specified'
-  : (_⊕_ : Ordinal 𝓤 → Ordinal 𝓤 → Ordinal 𝓤)
-  → recursive-equation _⊕_
-  → (α β : Ordinal 𝓤) → α ⊕ β ＝ α +ₒ β
- +ₒ-is-uniquely-specified' {𝓤} _⊕_ ⊕-rec α =
-  transfinite-induction-on-OO (λ - → (α ⊕ -) ＝ (α +ₒ -)) I
-   where
-    I : (β : Ordinal 𝓤)
-      → ((b : ⟨ β ⟩) → (α ⊕ (β ↓ b)) ＝ (α +ₒ (β ↓ b)))
-      → (α ⊕ β) ＝ (α +ₒ β)
-    I β IH = α ⊕ β                                              ＝⟨ II  ⟩
-             sup (cases (λ ⋆ → α) (λ b → (α ⊕ (β ↓ b)) +ₒ 𝟙ₒ))  ＝⟨ III ⟩
-             sup (cases (λ ⋆ → α) (λ b → (α +ₒ (β ↓ b)) +ₒ 𝟙ₒ)) ＝⟨ IV  ⟩
-             α +ₒ β                                             ∎
-     where
-      II  = ⊕-rec α β
-      III = ap (λ - → sup (cases (λ (_ : 𝟙{𝓤}) → α) -))
-               (dfunext fe' (λ b → ap (_+ₒ 𝟙ₒ) (IH b)))
-      IV  = +ₒ-recursive-equation α β ⁻¹
-
- +ₒ-is-uniquely-specified
-  : ∃! _⊕_ ꞉ (Ordinal 𝓤 → Ordinal 𝓤 → Ordinal 𝓤) ,
-     (successor-equation _⊕_) × (suprema-equation _⊕_)
- +ₒ-is-uniquely-specified {𝓤} =
-  (_+ₒ_ , (+ₒ-commutes-with-successor , +ₒ-preserves-suprema-up-to-join)) ,
-  (λ (_⊕_ , ⊕-succ , ⊕-sup) →
-   to-subtype-＝
-    (λ F → ×-is-prop (Π₂-is-prop fe'
-                       (λ _ _ → underlying-type-is-set fe (OO 𝓤)))
-                     (Π₃-is-prop fe'
-                       (λ _ _ _ → underlying-type-is-set fe (OO 𝓤))))
-    (dfunext fe'
-      (λ α → dfunext fe'
-       (λ β →
-        (+ₒ-is-uniquely-specified' _⊕_
-          (successor-and-suprema-equations-give-recursive-equation
-            _⊕_ ⊕-succ ⊕-sup)
-        α β) ⁻¹))))
-
-\end{code}
-
 Added 2 June 2024 by Tom de Jong.
 
 \begin{code}
@@ -1197,35 +1110,58 @@ no-greatest-ordinal {𝓤} (α , α-greatest) = irrefl (OO 𝓤) α IV
 Added 15 July 2025 by Tom de Jong after discussions with Nicolai Kraus, Fredrik
 Nordvall Forsberg and Chuangjie Xu a year earlier.
 
+Refactored to use ordinals with a trichotomous least element
+(i.e., of the form `𝟙ₒ +ₒ γ`) by Fredrik Nordvall Forsberg 5 October 2026.
+
+We place the main construction in a separate module for future reference.
+
 \begin{code}
 
-+ₒ-as-large-as-right-summand-implies-EM : ((α β : Ordinal 𝓤) → β ⊴ α +ₒ β)
-                                        → EM 𝓤
-+ₒ-as-large-as-right-summand-implies-EM hyp P P-is-prop = IV
- where
-  α = prop-ordinal P P-is-prop
-  β = 𝟙ₒ
-  𝕗 : β ⊴ α +ₒ β
-  𝕗 = hyp α β
-  f = [ β , α +ₒ β ]⟨ 𝕗 ⟩
+module +ₒ-inflationary-counterexample
+        (P : 𝓤 ̇ )
+        (P-is-prop : is-prop P)
+       where
+
+ Pₒ = prop-ordinal P P-is-prop
+
+ α β : Ordinal 𝓤
+ α = 𝟙ₒ +ₒ Pₒ
+ β = 𝟙ₒ +ₒ 𝟙ₒ
+
+ module _
+         (+ₒ-inflationary : β ⊴ α +ₒ β)
+        where
+
+  𝕗 : 𝟙ₒ ⊴ Pₒ +ₒ β
+  𝕗 = +ₒ-left-reflects-⊴ 𝟙ₒ 𝟙ₒ (Pₒ +ₒ β)
+       (transport (𝟙ₒ +ₒ 𝟙ₒ ⊴_) (+ₒ-assoc 𝟙ₒ Pₒ β) +ₒ-inflationary)
+  f = [ 𝟙ₒ , Pₒ +ₒ β ]⟨ 𝕗 ⟩
+
   I : (p : P) → f ⋆ ＝ inl p → P
   I p _ = p
   II : (p : P) → f ⋆ ＝ inl p
-  II p = simulations-preserve-least β (α +ₒ β) ⋆ (inl p) f
-                                    [ β , α +ₒ β ]⟨ 𝕗 ⟩-is-simulation
+  II p = simulations-preserve-least 𝟙ₒ (Pₒ +ₒ β) ⋆ (inl p) f
+                                    [ 𝟙ₒ , Pₒ +ₒ β ]⟨ 𝕗 ⟩-is-simulation
                                     𝟙ₒ-least
                                     l
    where
-    l : is-least (α +ₒ β) (inl p)
-    l = minimal-is-least (α +ₒ β) (inl p) m
+    l : is-least (Pₒ +ₒ β) (inl p)
+    l = minimal-is-least (Pₒ +ₒ β) (inl p) m
      where
-      m : is-minimal (α +ₒ β) (inl p)
+      m : is-minimal (Pₒ +ₒ β) (inl p)
       m (inl p') = 𝟘-elim
-      m (inr ⋆ ) = 𝟘-elim
-  III : f ⋆ ＝ inr ⋆ → ¬ P
-  III e p = +disjoint ((II p) ⁻¹ ∙ e)
-  IV : P + ¬ P
-  IV = equality-cases (f ⋆) (λ p → inl ∘ I p) (λ _ → inr ∘ III)
+      m (inr b ) = 𝟘-elim
+  III : (b : ⟨ β ⟩) → f ⋆ ＝ inr b → ¬ P
+  III b e p = +disjoint ((II p) ⁻¹ ∙ e)
+
+  decidability : P + ¬ P
+  decidability = equality-cases (f ⋆) (λ p → inl ∘ I p) (λ b → inr ∘ III b)
+
++ₒ-as-large-as-right-summand-implies-EM : ((α β : Ordinal 𝓤) → β ⊴ α +ₒ β)
+                                        → EM 𝓤
++ₒ-as-large-as-right-summand-implies-EM hyp P P-is-prop = decidability (hyp α β)
+ where
+  open +ₒ-inflationary-counterexample P P-is-prop
 
 EM-implies-+ₒ-as-large-as-right-summand : EM 𝓤
                                         → ((α β : Ordinal 𝓤) → β ⊴ α +ₒ β)
@@ -1254,18 +1190,6 @@ Added 15 July 2025 by Tom de Jong.
 +ₒ-least α β  a₀ a₀-least =
  minimal-is-least (α +ₒ β) (inl a₀)
                   (+ₒ-minimal α β a₀ (least-is-minimal α a₀ a₀-least))
-
-\end{code}
-
-Added 26 September 2025 by Fredrik Nordvall Forsberg.
-
-\begin{code}
-
-𝟚ₒ-is-not-𝟙ₒ : 𝟚ₒ {𝓤} ≠ 𝟙ₒ {𝓤}
-𝟚ₒ-is-not-𝟙ₒ p = 𝟘ₒ-is-not-𝟙ₒ (+ₒ-left-cancellable 𝟙ₒ 𝟙ₒ 𝟘ₒ p' ⁻¹)
- where
-  p' : 𝟚ₒ ＝ 𝟙ₒ +ₒ 𝟘ₒ
-  p' = p ∙ 𝟘ₒ-right-neutral 𝟙ₒ ⁻¹
 
 \end{code}
 
@@ -1302,11 +1226,15 @@ Some special cases of addition by ω.
     ϵ (succ x) = refl
 
   f-preserves-order : (x y : 𝟙 + ℕ) → x ≺⟨ 𝟙ₒ +ₒ ω ⟩ y → f x ≺⟨ ω ⟩ f y
+  f-preserves-order (inl ⋆) (inl m) p = 𝟘-elim p
   f-preserves-order (inl ⋆) (inr n) p = ⋆
+  f-preserves-order (inr n) (inl m) p = 𝟘-elim p
   f-preserves-order (inr n) (inr m) p = p
 
   f-reflects-order : (x y : 𝟙 + ℕ) → f x ≺⟨ ω ⟩ f y → x ≺⟨ 𝟙ₒ +ₒ ω ⟩ y
+  f-reflects-order (inl ⋆) (inl m) p = 𝟘-elim p
   f-reflects-order (inl ⋆) (inr n) _ = ⋆
+  f-reflects-order (inr n) (inl m) p = 𝟘-elim p
   f-reflects-order (inr n) (inr m) p = p
 
   h : (𝟙ₒ +ₒ ω) ≃ₒ ω

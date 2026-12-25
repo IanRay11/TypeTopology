@@ -4,7 +4,7 @@ In univalent logic, as opposed to Curry-Howard logic, a proposition is
 a subsingleton or a type such that any two of its elements are
 identified.
 
-https://www.newton.ac.uk/files/seminar/20170711100011001-1442677.pdf
+https://www.cs.bham.ac.uk/~mhe/.talks/univalent-logic.pdf
 https://unimath.github.io/bham2017/uf.pdf
 
 \begin{code}
@@ -193,17 +193,6 @@ subsets-of-props-are-props : (X : 𝓤 ̇ ) (Y : X → 𝓥 ̇ )
                          → is-prop (Σ x ꞉ X , Y x)
 subsets-of-props-are-props X Y h p =
  subtypes-of-props-are-props' pr₁ (pr₁-lc p) h
-
-inl-lc-is-section : {X : 𝓤 ̇ } {Y : 𝓥 ̇ }
-                    {x x' : X}
-                    (p : inl {𝓤} {𝓥} {X} {Y} x ＝ inl x')
-                  → p ＝ ap inl (inl-lc p)
-inl-lc-is-section refl = refl
-
-inr-lc-is-section : {X : 𝓤 ̇ } {Y : 𝓥 ̇ } {y y' : Y}
-                    (p : inr {𝓤} {𝓥} {X} {Y} y ＝ inr y')
-                  → p ＝ ap inr (inr-lc p)
-inr-lc-is-section refl = refl
 
 \end{code}
 

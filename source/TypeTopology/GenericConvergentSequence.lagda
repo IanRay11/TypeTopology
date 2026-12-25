@@ -624,7 +624,7 @@ instance
 ∞-largest u = λ n _ → refl
 
 Zero-smallest : (u : ℕ∞) → Zero ≼ u
-Zero-smallest u n = λ (p : ₀ ＝ ₁) → 𝟘-elim (zero-is-not-one p)
+Zero-smallest u n = λ (p : ₀ ＝ ₁) → zero-is-one-elim p
 
 Succ-not-≼-Zero : (u : ℕ∞) → ¬ (Succ u ≼ Zero)
 Succ-not-≼-Zero u l = zero-is-not-one (l zero refl)
@@ -720,6 +720,9 @@ max-fin fe (succ m) (succ n) =
 max-idemp : funext₀ → (u : ℕ∞) → max u u ＝ u
 max-idemp fe₀ u = ℕ∞-to-ℕ→𝟚-lc fe₀ (dfunext fe₀ (λ i → max𝟚-idemp (ι u i)))
 
+max-≼-upper-bound : (u v : ℕ∞) → u ≼ max u v
+max-≼-upper-bound u v n a = max𝟚-lemma-converse (inl a)
+
 min : ℕ∞ → ℕ∞ → ℕ∞
 min (α , r) (β , s) = (λ i → min𝟚 (α i) (β i)) , t
  where
@@ -805,9 +808,9 @@ finite-≺-Succ a (n , p) = transport (_≺ Succ a) p
 <-gives-⊏ (succ m) (succ n) l = <-gives-⊏ m n l
 
 ⊏-gives-< : (m n : ℕ) →  m ⊏ ι n → m < n
-⊏-gives-< 0        0        l = 𝟘-elim (zero-is-not-one l)
+⊏-gives-< 0        0        l = zero-is-one-elim l
 ⊏-gives-< 0        (succ n) l = zero-least n
-⊏-gives-< (succ m) 0        l = 𝟘-elim (zero-is-not-one l)
+⊏-gives-< (succ m) 0        l = zero-is-one-elim l
 ⊏-gives-< (succ m) (succ n) l = ⊏-gives-< m n l
 
 nothing-is-below-0 : (u : ℕ∞) → ¬ (u ≺ ι 0)

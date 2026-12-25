@@ -38,7 +38,7 @@ open import UF.Subsingletons
 
 open AllCombinators pt fe
 open FrameHomomorphismProperties
-open FrameHomomorphisms hiding (fun; fun-syntax)
+open FrameHomomorphisms hiding (fun)
 open PropositionalTruncation pt
 
 \end{code}
@@ -349,7 +349,7 @@ Nuclei are ordered pointwise.
 
 The construction of the join is the nontrivial component of this development.
 Given a family `S ∶＝ { fᵢ : A → A | i ∶ I}` of endofunctions on some type `A`,
-and a list `i₀, …, iₙ` of indices (of type `I`), the function `sequence gives
+and a list `i₀, …, iₙ` of indices (of type `I`), the function `sequence` gives
 the composition of all `fᵢₙ ∘ ⋯ ∘ fᵢ₀`:
 
 \begin{code}

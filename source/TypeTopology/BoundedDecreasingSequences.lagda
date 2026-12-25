@@ -2,10 +2,10 @@ Martin Escardo, 5-28 April 2026.
 
 The set of decreasing sequences of natural numbers bounded by a
 natural number k is compact, aka searchable, and also totally
-separated. That is, it is a Stone type. This is because it is
-isomorphic to another set we know to be compact. This doesn't require
-univalence. Our only assumption is function extensionality. And total
-separatedness follows directly from previous results.
+separated. This is because it is isomorphic to another set we know to
+be compact. This doesn't require univalence. Our only assumption is
+function extensionality. And total separatedness follows directly from
+previous results.
 
 This result was first announced at 7FWTop [1], before the formal proof
 here in Agda was completed, although the informal construction was
@@ -36,7 +36,7 @@ open import Notation.Order
 open import TypeTopology.CompactTypes
 open import TypeTopology.GenericConvergentSequenceCompactness
 open import TypeTopology.MicroTychonoff
-open import TypeTopology.SquashedCantor (λ 𝓤 𝓥 → fe {𝓤} {𝓥})
+open import TypeTopology.DelayMonad (λ 𝓤 𝓥 → fe {𝓤} {𝓥})
 open import TypeTopology.SquashedSum
 open import TypeTopology.TotallySeparated
 open import UF.Base
@@ -233,6 +233,26 @@ is what we wanted to show in this file.
                    (≃-sym (𝔹-and-𝓑-are-equivalent k))
                    (𝓑-is-compact∙ k)
 \end{code}
+
+Added by Martin Escardo 15th September 2026.
+
+The type 𝔹 k is also totally separated.
+
+\begin{code}
+
+𝓑-is-totally-separated : (k : ℕ) → is-totally-separated (𝓑 k)
+𝓑-is-totally-separated 0        = 𝟙-is-totally-separated
+𝓑-is-totally-separated (succ k) =
+ 𝔻-preserves-total-separatedness (𝓑 k) (𝓑-is-totally-separated k)
+
+𝔹-is-totally-separated : (k : ℕ) → is-totally-separated (𝔹 k)
+𝔹-is-totally-separated k = equiv-to-totally-separated
+                            (≃-sym (𝔹-and-𝓑-are-equivalent k))
+                            (𝓑-is-totally-separated k)
+
+\end{code}
+
+End of addition.
 
 [2] In order to conclude, we now construct the claimed isomorphism
 

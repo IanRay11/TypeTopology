@@ -22,20 +22,20 @@ open import EffectfulForcing.MFPSAndVariations.Church
              hiding (B⋆【_】 ; ⟪⟫⋆ ; _‚‚⋆_ ; B⋆⟦_⟧ ; dialogue-tree⋆)
 open import EffectfulForcing.Internal.SystemT
 
-B⋆【_】 : (Γ : Cxt) (A : Type) → Type
+B⋆【_】 : (Γ : Cxt) (A : 𝓤₀ ̇ ) → 𝓤₀ ̇
 B⋆【 Γ 】 A = {σ : type} (i : ∈Cxt σ Γ) → B⋆〖 σ 〗 A
 
-⟪⟫⋆ : {A : Type} → B⋆【 〈〉 】 A
-⟪⟫⋆ ()
+⟪⟫⋆ : {A : 𝓤₀ ̇ } → B⋆【 〈〉 】 A
+⟪⟫⋆ i = 𝟘-elim (∈Cxt-gives-Cxt-is-non-empty i)
 
-_‚‚⋆_ : {Γ : Cxt} {A : Type} {σ : type}
+_‚‚⋆_ : {Γ : Cxt} {A : 𝓤₀ ̇ } {σ : type}
       → B⋆【 Γ 】 A
       → B⋆〖 σ 〗 A
       → B⋆【 Γ ,, σ 】 A
 (xs ‚‚⋆ x) {σ} (∈Cxt0 _) = x
 (xs ‚‚⋆ x) {σ} (∈CxtS _ i) = xs i
 
-B⋆⟦_⟧ : {Γ : Cxt} {σ : type} {A : Type}
+B⋆⟦_⟧ : {Γ : Cxt} {σ : type} {A : 𝓤₀ ̇ }
       → T' Γ σ
       → B⋆【 Γ 】 A
       → B⋆〖 σ 〗 A
@@ -47,7 +47,7 @@ B⋆⟦ ν i       ⟧ xs = xs i
 B⋆⟦ ƛ t       ⟧ xs = λ x → B⋆⟦ t ⟧ (xs ‚‚⋆ x)
 B⋆⟦ t · u     ⟧ xs = (B⋆⟦ t ⟧ xs) (B⋆⟦ u ⟧ xs)
 
-dialogue-tree⋆ : {A : Type} → T₀ ((ι ⇒ ι) ⇒ ι) → B⋆ ℕ A
+dialogue-tree⋆ : {A : 𝓤₀ ̇ } → T₀ ((ι ⇒ ι) ⇒ ι) → B⋆ ℕ A
 dialogue-tree⋆ t = B⋆⟦ (embed t) · Ω ⟧ ⟪⟫⋆
 
 \end{code}
@@ -155,10 +155,10 @@ B-context【_】 : Cxt → type → Cxt
 B-context【_】 〈〉       A = 〈〉
 B-context【_】 (Γ ,, σ) A = B-context【_】 Γ A ,, B-type〖 σ 〗 A
 
-infix 10 B-context【_】
-
 ∈Cxt-B-type : {Γ : Cxt} {A : type} {σ : type} (i : ∈Cxt σ Γ)
             → ∈Cxt (B-type〖 σ 〗 A) (B-context【 Γ 】 A)
+∈Cxt-B-type {〈〉}     {A} {σ} i =
+ 𝟘-elim (∈Cxt-gives-Cxt-is-non-empty i)
 ∈Cxt-B-type {Γ ,, σ} {A} {σ} (∈Cxt0 Γ) = ∈Cxt0 (B-context【 Γ 】 A)
 ∈Cxt-B-type {Γ ,, τ} {A} {σ} (∈CxtS τ i) = ∈CxtS (B-type〖 τ 〗 A) (∈Cxt-B-type i)
 

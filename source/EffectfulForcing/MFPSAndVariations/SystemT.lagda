@@ -18,6 +18,10 @@ data type : 𝓤₀ ̇ where
  ι   : type
  _⇒_ : type → type → type
 
+is-ι : type → 𝓤₀ ̇
+is-ι ι       = 𝟙
+is-ι (σ ⇒ τ) = 𝟘
+
 infixr 6 _⇒_
 
 \end{code}
@@ -34,14 +38,15 @@ X ^ (succ n) = X ^ n × X
 
 infixr 3 _^_
 
-_[_] : {X : Set} {n : ℕ} → X ^ n → Fin n → X
+_[_] : {X : 𝓤₀ ̇ } {n : ℕ} → X ^ n → Fin n → X
+_[_] {X} {0}      xs       i       = 𝟘-elim (Fin-0-is-empty i)
 _[_] {X} {succ n} (xs , x) 𝟎       = x
 _[_] {X} {succ n} (xs , x) (suc i) = xs [ i ]
 
 Cxt : ℕ → 𝓤₀ ̇
 Cxt n = type ^ n
 
-data T : {n : ℕ} (Γ : Cxt n) (σ : type) → Type where
+data T : {n : ℕ} (Γ : Cxt n) (σ : type) → 𝓤₀ ̇  where
  Zero : {n : ℕ} {Γ : Cxt n} → T Γ ι
  Succ : {n : ℕ} {Γ : Cxt n} → T Γ (ι ⇒ ι)
  Rec  : {n : ℕ} {Γ : Cxt n} {σ : type}   → T Γ ((ι ⇒ σ ⇒ σ) ⇒ σ ⇒ ι ⇒ σ)
@@ -65,7 +70,7 @@ The standard interpretation of system T:
 【 Γ 】 = (i : Fin _) → 〖 Γ [ i ] 〗
 
 ⟨⟩ : 【 〈〉 】
-⟨⟩ ()
+⟨⟩ i = 𝟘-elim (Fin-0-is-empty i)
 
 _‚_ : {n : ℕ} {Γ : Cxt n} {σ : type} → 【 Γ 】 → 〖 σ 〗 → 【 Γ , σ 】
 (xs ‚ x)  𝟎      = x
@@ -87,13 +92,13 @@ Closed terms can be interpreted in a special way:
 
 \begin{code}
 
-T₀ : type → Type
+T₀ : type → 𝓤₀ ̇
 T₀ = T 〈〉
 
 ⟦_⟧₀  : {σ : type} → T₀ σ → 〖 σ 〗
 ⟦ t ⟧₀ = ⟦ t ⟧ ⟨⟩
 
-T-definable : {σ : type} → 〖 σ 〗 → Type
+T-definable : {σ : type} → 〖 σ 〗 → 𝓤₀ ̇
 T-definable {σ} x = Σ t ꞉ T₀ σ , ⟦ t ⟧₀ ＝ x
 
 \end{code}
@@ -102,7 +107,7 @@ System T extended with a formal oracle Ω, called T' (rather than TΩ as previou
 
 \begin{code}
 
-data T' : {n : ℕ} (Γ : Cxt n) (σ : type) → Type where
+data T' : {n : ℕ} (Γ : Cxt n) (σ : type) → 𝓤₀ ̇  where
  Ω    : {n : ℕ} {Γ : Cxt n} → T' Γ (ι ⇒ ι)
  Zero : {n : ℕ} {Γ : Cxt n} → T' Γ ι
  Succ : {n : ℕ} {Γ : Cxt n} → T' Γ (ι ⇒ ι)

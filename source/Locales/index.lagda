@@ -31,6 +31,7 @@ module Locales.index where
   - Terminal locale
   - Sierpiński locale
   - The discrete locale
+  - The localic filter completion
   - Continuous maps and frame homomorphisms
   - Sublocales and nuclei
   - Compactness and the way-below relation
@@ -49,6 +50,7 @@ module Locales.index where
   - Construction of the Scott locale
   - Scott continuity
   - Spectral points of the Scott locale
+* Formal topology
 * Miscellaneous
 
 \section{Basic point-free topology}
@@ -61,6 +63,15 @@ The `Locales.Frame` module contains preliminary definitions of locale theory.
 
 import Locales.Frame
 import Locales.SIP.FrameSIP
+
+\end{code}
+
+The `Locales.DownSet` module contains definitions and lemmas related to
+down sets of posets.
+
+\begin{code}
+
+import Locales.DownSet
 
 \end{code}
 
@@ -112,6 +123,17 @@ import Locales.DiscreteLocale.Two-Properties -- (4)
 
 \end{code}
 
+\subsection{The localic filter completion}
+
+The module below defines the localic filter completion of a poset `P`, defined
+by the frame of downward-closed subsets of `P`.
+
+\begin{code}
+
+import Locales.FilterCompletion.Definition
+
+\end{code}
+
 \subsection{Continuous maps and frame homomorphisms}
 
 The `ContinuousMap` subdirectory contains:
@@ -143,11 +165,15 @@ The `Sublocale` subdirectory contains:
 
   1. Definition of the notion of nucleus along with some properties
   2. Properties of the image of a nucleus
+  3. Construction of the sublocale determined by a nucleus
+  4. Definition of being a sublocale
 
 \begin{code}
 
-import Locales.Sublocale.Nucleus      -- (1)
-import Locales.Sublocale.NucleusImage -- (2)
+import Locales.Sublocale.Nucleus                      -- (1)
+import Locales.Sublocale.NucleusImage                 -- (2)
+import Locales.Sublocale.SublocaleDeterminedByNucleus -- (3)
+import Locales.Sublocale.Definition                   -- (4)
 
 \end{code}
 
@@ -349,12 +375,14 @@ The modules below contain:
   2. Properties of the patch locale
   3. The universal property of the patch locale (with contributions by
      Igor Arrieta)
+  4. The patch locale is Stone
 
 \begin{code}
 
 import Locales.PatchLocale              -- (1)
 import Locales.PatchProperties          -- (2)
 import Locales.UniversalPropertyOfPatch -- (3)
+import Locales.PatchIsStone             -- (4)
 
 \end{code}
 
@@ -435,6 +463,25 @@ The modules below contain:
 import Locales.LawsonLocale.CompactElementsOfPoint                  -- (1)
 import Locales.LawsonLocale.SharpElementsCoincideWithSpectralPoints -- (2)
 import Locales.LawsonLocale.PointsOfPatch                           -- (3)
+
+\end{code}
+
+\section{Formal topology}
+
+The modules below contain a formalization of formal topology following the
+work of Sara Negri as a reference:
+
+  1. Definition of formal topology and quasi formal topology
+  2. Morphisms of formal topologies and quasi formal topologies
+  3. Categories of formal topologies and quasi formal topologies
+  4. The covering nucleus (on the down set frame) induced by a formal topology
+
+\begin{code}
+
+import Locales.FormalTopology.Definition               -- (1)
+import Locales.FormalTopology.Morphism                 -- (2)
+import Locales.FormalTopology.Category                 -- (3)
+import Locales.Sublocale.FormalTopologyCoveringNucleus -- (4)
 
 \end{code}
 
