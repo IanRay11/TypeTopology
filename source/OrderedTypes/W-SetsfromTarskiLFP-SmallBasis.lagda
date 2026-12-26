@@ -37,7 +37,7 @@ open import Locales.Frame pt fe hiding (⟨_⟩ ; join-of)
 
 \end{code}
 
-TODO: Check unused imports
+TODO: Check for unused imports.
 
 We want to be able to have the monotone operator least pre-fixed point
 theorem as a general assumption.
@@ -149,6 +149,71 @@ We now define the 𝕎-set on A and B.
 
 \end{code}
 
-We now state the propositional induction principle.
+We *may* need some lemmas to mediate between subsets of Tree and of 𝕎-lpfp.
 
 \begin{code}
+
+  canonical-subset : 𝓟 {(𝓤 ⊔ 𝓣)⁺} 𝕎-lpfp → 𝓟 {(𝓤 ⊔ 𝓣)⁺} Tree
+  canonical-subset S t = Ǝ w ꞉ t ∈ W-point , (t , w) ∈ S
+
+  subset⊆canonical-subset : (S : 𝓟 {(𝓤 ⊔ 𝓣)⁺} 𝕎-lpfp)
+                          → ((t , w) : 𝕎-lpfp)
+                          → (t , w) ∈ S
+                          → t ∈ canonical-subset S
+  subset⊆canonical-subset S (t , w) tw∈S = ∣ (w , tw∈S) ∣
+
+  canonical-subset⊆subset : (S : 𝓟 {(𝓤 ⊔ 𝓣)⁺} 𝕎-lpfp)
+                          → ((t , w) : 𝕎-lpfp)
+                          → t ∈ canonical-subset S
+                          → (t , w) ∈ S
+  canonical-subset⊆subset S (t , w)
+   = ∥∥Ω-rec {_} {_} {_} {S ((t , w))}
+      (λ (w , tw∈S) → transport (_∈ S)
+        (to-subtype-＝ (λ - → holds-is-prop (W-point -)) refl) tw∈S)
+
+  canonical-subset-sup
+   : (S : 𝓟 {(𝓤 ⊔ 𝓣)⁺} 𝕎-lpfp)
+   → ((a : A) (f : B a → 𝕎-lpfp) → ((b : B a) → f b ∈ S) → sup-lpfp a f ∈ S)
+   → (a : A) (f : B a → Tree)
+   → ((b : B a) → f b ∈ canonical-subset S)
+   → sup a f ∈ canonical-subset S
+  canonical-subset-sup S IH a f fb∈
+   = ∣ (W-point-closed-under-sup a f (λ b → I b (fb∈ b)) ,
+        IH a (λ b → (f b , I b (fb∈ b))) (λ b → II b (fb∈ b))) ∣
+   where
+    I : (b : B a) → f b ∈ canonical-subset S → f b ∈ W-point
+    I b = ∥∥Ω-rec {_} {_} {_} {W-point (f b)} (λ (w , t) → w)
+    II : (b : B a) → f b ∈ canonical-subset S → (f b , I b (fb∈ b)) ∈ S
+    II b = ∥∥Ω-rec {_} {_} {_} {S (f b , I b (fb∈ b))}
+            (λ (w , t) → transport (_∈ S)
+              (to-subtype-＝ (λ - → holds-is-prop (W-point -)) refl) t)
+
+  canonical-subset-pre-fixed
+   : (S : 𝓟 {(𝓤 ⊔ 𝓣)⁺} 𝕎-lpfp)
+   → ((a : A) (f : B a → 𝕎-lpfp) → ((b : B a) → f b ∈ S) → sup-lpfp a f ∈ S)
+   → W-constr (canonical-subset S) ⊆ canonical-subset S
+  canonical-subset-pre-fixed S IH t
+   = ∥∥Ω-rec {_} {_} {_} {canonical-subset S t}
+      (λ (a , f , f∈canS , t＝supaf) → subset⊆canonical-subset S {!!}
+       (transport (_∈ S) (to-subtype-＝ (λ - → holds-is-prop (W-point -))
+                  (t＝supaf ⁻¹)) (IH a {!!} {!!}))) {- Try again -}
+
+  W-point⊆canonical-subset
+   : (S : 𝓟 {(𝓤 ⊔ 𝓣)⁺} 𝕎-lpfp)
+   → ((a : A) (f : B a → 𝕎-lpfp) → ((b : B a) → f b ∈ S) → sup-lpfp a f ∈ S)
+   → W-point ⊆ canonical-subset S
+  W-point⊆canonical-subset S IH
+   = W-least (canonical-subset S) (canonical-subset-pre-fixed S IH)
+
+\end{code}
+
+We now state and prove the propositional induction principle.
+
+\begin{code}
+
+  𝕎-prop-induction-lpfp
+   : (P : 𝕎-lpfp → Ω ((𝓤 ⊔ 𝓣)⁺))
+   → ((a : A) (f : B a → 𝕎-lpfp) → ((b : B a) → f b ∈ P) → sup-lpfp a f ∈ P)
+   → (t : 𝕎-lpfp) → t ∈ P
+  𝕎-prop-induction-lpfp P IH 𝕥@(t , w)
+   = canonical-subset⊆subset P 𝕥 (W-point⊆canonical-subset P IH t w)
