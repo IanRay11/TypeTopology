@@ -39,8 +39,8 @@ open import Locales.Frame pt fe hiding (⟨_⟩ ; join-of)
 
 TODO: Check for unused imports.
 
-We want to be able to have the monotone operator least pre-fixed point
-theorem as a general assumption.
+We want to have the monotone operator least pre-fixed point theorem as a
+general assumption.
 
 \begin{code}
 
@@ -60,7 +60,8 @@ TarskiLPFP-MonOp 𝓣 X
 
 \end{code}
 
-Note we may not need B to be set valued?
+Note: we may not need B to be set valued for prop induction, but maybe for
+recursion...?
 
 \begin{code}
 
@@ -83,8 +84,8 @@ module _ (A : 𝓤 ̇) (B : A → 𝓣 ̇)
  branch-set : (t : Tree) → 𝓟 {𝓤 ⊔ 𝓣} (Branch (root t))
  branch-set = pr₂
 
- sup : (a : A) (f : B a → Tree) → Tree
- sup a f = (a , S)
+ sup-Tree : (a : A) (f : B a → Tree) → Tree
+ sup-Tree a f = (a , S)
   where
    S : 𝓟 (Branch a)
    S (p , _) = Ǝ b ꞉ B a , Σ 𝓺@(q , _) ꞉ Branch (root (f b)) ,
@@ -92,7 +93,7 @@ module _ (A : 𝓤 ̇) (B : A → 𝓣 ̇)
 
  W-constr : 𝓟 {(𝓤 ⊔ 𝓣)⁺} Tree → 𝓟 {(𝓤 ⊔ 𝓣)⁺} Tree
  W-constr S t
-  = Ǝ a ꞉ A , Σ f ꞉ (B a → Tree) , ((b : B a) → f b ∈ S) × (t ＝ sup a f)
+  = Ǝ a ꞉ A , Σ f ꞉ (B a → Tree) , ((b : B a) → f b ∈ S) × (t ＝ sup-Tree a f)
 
  W-constr-monotone : (S T : 𝓟 {(𝓤 ⊔ 𝓣)⁺} Tree)
                    → S ⊆ T
@@ -123,9 +124,9 @@ We now show that W-point is closed under the sup operation.
 
   W-point-closed-under-sup : (a : A) (f : B a → Tree)
                            → ((b : B a) → f b ∈ W-point)
-                           → sup a f ∈ W-point
+                           → sup-Tree a f ∈ W-point
   W-point-closed-under-sup a f f∈W-point
-   = W-pre-fixed (sup a f) ∣ (a , f , f∈W-point , refl) ∣
+   = W-pre-fixed (sup-Tree a f) ∣ (a , f , f∈W-point , refl) ∣
 
 \end{code}
 
@@ -140,10 +141,9 @@ We now define the 𝕎-set on A and B.
   𝕎-is-set = Σ-is-set Tree-is-set
               (λ - → props-are-sets (holds-is-prop (W-point -)))
 
-  sup-lpfp : (a : A) (f : B a → 𝕎-lpfp)
-           → 𝕎-lpfp
-  sup-lpfp a f
-   = (sup a (𝕋-to-carrier W-point ∘ f) ,
+  sup : (a : A) (f : B a → 𝕎-lpfp) → 𝕎-lpfp
+  sup a f
+   = (sup-Tree a (𝕋-to-carrier W-point ∘ f) ,
       W-point-closed-under-sup a (𝕋-to-carrier W-point ∘ f)
                                  (𝕋-to-membership W-point ∘ f))
 
@@ -186,10 +186,10 @@ We *may* need some lemmas to mediate between subsets of Tree and of 𝕎-lpfp.
 
   canonical-subset-sup
    : (S : 𝓟 {(𝓤 ⊔ 𝓣)⁺} 𝕎-lpfp)
-   → ((a : A) (f : B a → 𝕎-lpfp) → ((b : B a) → f b ∈ S) → sup-lpfp a f ∈ S)
+   → ((a : A) (f : B a → 𝕎-lpfp) → ((b : B a) → f b ∈ S) → sup a f ∈ S)
    → (a : A) (f : B a → Tree)
    → ((b : B a) → f b ∈ canonical-subset S)
-   → sup a f ∈ canonical-subset S
+   → sup-Tree a f ∈ canonical-subset S
   canonical-subset-sup S IH a f f∈canS
    = ∣ (W-point-closed-under-sup a f
          (λ b → canonical-subset⊆W-point S (f b) (f∈canS b)) ,
@@ -205,13 +205,13 @@ We *may* need some lemmas to mediate between subsets of Tree and of 𝕎-lpfp.
 
   canonical-subset-pre-fixed
    : (S : 𝓟 {(𝓤 ⊔ 𝓣)⁺} 𝕎-lpfp)
-   → ((a : A) (f : B a → 𝕎-lpfp) → ((b : B a) → f b ∈ S) → sup-lpfp a f ∈ S)
+   → ((a : A) (f : B a → 𝕎-lpfp) → ((b : B a) → f b ∈ S) → sup a f ∈ S)
    → W-constr (canonical-subset S) ⊆ canonical-subset S
   canonical-subset-pre-fixed S IH t
    = ∥∥Ω-rec {_} {_} {_} {canonical-subset S t} I
    where
     I : Σ a ꞉ A , Σ f ꞉ (B a → Tree) ,
-         ((b : B a) → f b ∈ canonical-subset S) × (t ＝ sup a f)
+         ((b : B a) → f b ∈ canonical-subset S) × (t ＝ sup-Tree a f)
       → t ∈ canonical-subset S
     I (a , f , f∈canS , t＝supaf)
      = subset⊆canonical-subset S (t , transport (_∈ W-point) (t＝supaf ⁻¹)
@@ -225,7 +225,7 @@ We *may* need some lemmas to mediate between subsets of Tree and of 𝕎-lpfp.
 
   W-point⊆canonical-subset
    : (S : 𝓟 {(𝓤 ⊔ 𝓣)⁺} 𝕎-lpfp)
-   → ((a : A) (f : B a → 𝕎-lpfp) → ((b : B a) → f b ∈ S) → sup-lpfp a f ∈ S)
+   → ((a : A) (f : B a → 𝕎-lpfp) → ((b : B a) → f b ∈ S) → sup a f ∈ S)
    → W-point ⊆ canonical-subset S
   W-point⊆canonical-subset S IH
    = W-least (canonical-subset S) (canonical-subset-pre-fixed S IH)
@@ -238,7 +238,7 @@ We now state and prove the propositional induction principle.
 
   𝕎-prop-induction-lpfp
    : (P : 𝕎-lpfp → Ω ((𝓤 ⊔ 𝓣)⁺))
-   → ((a : A) (f : B a → 𝕎-lpfp) → ((b : B a) → f b ∈ P) → sup-lpfp a f ∈ P)
+   → ((a : A) (f : B a → 𝕎-lpfp) → ((b : B a) → f b ∈ P) → sup a f ∈ P)
    → (t : 𝕎-lpfp) → t ∈ P
   𝕎-prop-induction-lpfp P IH 𝕥@(t , w)
    = canonical-subset⊆subset P 𝕥 (W-point⊆canonical-subset P IH t w)
