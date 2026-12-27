@@ -21,19 +21,15 @@ private
  fe' 𝓤 𝓥 = fe {𝓤} {𝓥}
 
 open import MLTT.Spartan
-open import UF.Equiv
 open import UF.Logic
 open import UF.Powerset-MultiUniverse
 open import UF.Sets
 open import UF.Sets-Properties
 open import UF.Subsingletons-Properties
 open import UF.SubtypeClassifier
-open import OrderedTypes.SupLattice pt fe
-open import OrderedTypes.SupLattice-SmallBasis pt fe
 
 open AllCombinators pt fe
 open PropositionalTruncation pt hiding (_∨_)
-open import Locales.Frame pt fe hiding (⟨_⟩ ; join-of)
 
 \end{code}
 
