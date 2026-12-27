@@ -146,7 +146,10 @@ We now define the 𝕎-set on A and B.
 
 \end{code}
 
-We need some lemmas to mediate between subsets of Tree and of 𝕎-lpfp.
+We now work towards a propositional induction principle for 𝕎-lpfp, but notice
+the motive will be something of the form (P : 𝕎-lpfp → Ω). That is, a subset of
+𝓟 𝕎-lpfp. Currently, we only have initiality for W-point relative to 𝓟 Tree.
+Thus, we need some lemmas to mediate between subsets of Tree and of 𝕎-lpfp.
 
 \begin{code}
 
@@ -188,7 +191,9 @@ We need some lemmas to mediate between subsets of Tree and of 𝕎-lpfp.
              → (f∈canS : (b : B a) → f b ∈ canonical-subset S)
              → (b : B a) → map-Tree-to-𝕎 S a f f∈canS b ∈ S
   map∈subset S a f f∈canS b
-   = canonical-subset⊆subset S (f b , map∈W-point S a f f∈canS b) (f∈canS b)
+   = canonical-subset⊆subset S (f b , map∈W-point S a f f∈canS b) (f∈canS b) 
+
+{- TODO: Remove unneeded things or relegate them to observations... -}
 
   canonical-subset-sup
    : (S : 𝓟 {(𝓤 ⊔ 𝓣)⁺} 𝕎-lpfp)
@@ -201,7 +206,7 @@ We need some lemmas to mediate between subsets of Tree and of 𝕎-lpfp.
     I : W-point (sup-Tree a f) holds
     I = W-point-closed-under-sup a f (map∈W-point S a f f∈canS)
     II : (sup-Tree a f , I) ∈ S
-    II = IH a (map-Tree-to-𝕎 S a f f∈canS) (map∈subset S a f f∈canS)
+    II = IH a (map-Tree-to-𝕎 S a f f∈canS) (map∈subset S a f f∈canS) 
 
   canonical-subset-pre-fixed
    : (S : 𝓟 {(𝓤 ⊔ 𝓣)⁺} 𝕎-lpfp)
@@ -240,4 +245,20 @@ We now state and prove the propositional induction principle.
   𝕎-prop-induction-lpfp P IH 𝕥@(t , w)
    = canonical-subset⊆subset P 𝕥 (W-point⊆canonical-subset P IH t w)
 
-{- TODO: Prove some things with induction like canonical forms, etc. -}
+  𝕎-canonical-forms : (t : 𝕎-lpfp)
+                    → (Ǝ a ꞉ A , Σ f ꞉ (B a → 𝕎-lpfp) , sup a f ＝ t) holds
+  𝕎-canonical-forms
+   = 𝕎-prop-induction-lpfp (λ - → Ǝ a ꞉ A , Σ f ꞉ (B a → 𝕎-lpfp) , sup a f ＝ -)
+      (λ a f _ → ∣ (a , f , refl) ∣)
+
+  𝕎-injectivity₁ : {a a' : A} {f : B a → 𝕎-lpfp} {f' : B a' → 𝕎-lpfp}
+                 → sup a f ＝ sup a' f'
+                 → a ＝ a'
+  𝕎-injectivity₁ p = ap (pr₁ ∘ pr₁) p
+
+{- TODO: Characterize identification. So some form of injectivity makes sense 
+
+  𝕎-injectivity₂ : {a a' : A} {f : B a → 𝕎-lpfp} {f' : B a' → 𝕎-lpfp}
+                 → sup a f ＝ sup a' f'
+                 → {!!}
+  𝕎-injectivity₂ p = {!!} -}
