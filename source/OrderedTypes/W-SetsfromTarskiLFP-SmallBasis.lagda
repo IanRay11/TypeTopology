@@ -256,7 +256,7 @@ We now state and prove the propositional induction principle.
                  → a ＝ a'
   𝕎-injectivity₁ p = ap (pr₁ ∘ pr₁) p
 
-{- TODO: Characterize identification. So some form of injectivity makes sense 
+{- TODO: Characterize identification so some form of injectivity makes sense 
 
   𝕎-injectivity₂ : {a a' : A} {f : B a → 𝕎-lpfp} {f' : B a' → 𝕎-lpfp}
                  → sup a f ＝ sup a' f'
