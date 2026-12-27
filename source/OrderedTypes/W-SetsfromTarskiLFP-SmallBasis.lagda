@@ -156,6 +156,17 @@ We *may* need some lemmas to mediate between subsets of Tree and of 𝕎-lpfp.
   canonical-subset : 𝓟 {(𝓤 ⊔ 𝓣)⁺} 𝕎-lpfp → 𝓟 {(𝓤 ⊔ 𝓣)⁺} Tree
   canonical-subset S t = Ǝ w ꞉ t ∈ W-point , (t , w) ∈ S
 
+  canonical-subset⊆W-point : (S : 𝓟 {(𝓤 ⊔ 𝓣)⁺} 𝕎-lpfp)
+                           → canonical-subset S ⊆ W-point
+  canonical-subset⊆W-point S 𝕥 = ∥∥Ω-rec {_} {_} {_} {W-point 𝕥} pr₁
+
+  map-Tree-to-𝕎 : (S : 𝓟 {(𝓤 ⊔ 𝓣)⁺} 𝕎-lpfp) (a : A)
+                → (f : B a → Tree)
+                → ((b : B a) → f b ∈ canonical-subset S)
+                → B a → 𝕎-lpfp
+  map-Tree-to-𝕎 S a f f∈canS b
+   = (f b , canonical-subset⊆W-point S (f b) (f∈canS b))
+
   subset⊆canonical-subset : (S : 𝓟 {(𝓤 ⊔ 𝓣)⁺} 𝕎-lpfp)
                           → ((t , w) : 𝕎-lpfp)
                           → (t , w) ∈ S
@@ -171,20 +182,24 @@ We *may* need some lemmas to mediate between subsets of Tree and of 𝕎-lpfp.
       (λ (w , tw∈S) → transport (_∈ S)
         (to-subtype-＝ (λ - → holds-is-prop (W-point -)) refl) tw∈S)
 
+{- TODO: Clean the next two proofs up more! -}
+
   canonical-subset-sup
    : (S : 𝓟 {(𝓤 ⊔ 𝓣)⁺} 𝕎-lpfp)
    → ((a : A) (f : B a → 𝕎-lpfp) → ((b : B a) → f b ∈ S) → sup-lpfp a f ∈ S)
    → (a : A) (f : B a → Tree)
    → ((b : B a) → f b ∈ canonical-subset S)
    → sup a f ∈ canonical-subset S
-  canonical-subset-sup S IH a f fb∈
-   = ∣ (W-point-closed-under-sup a f (λ b → I b (fb∈ b)) ,
-        IH a (λ b → (f b , I b (fb∈ b))) (λ b → II b (fb∈ b))) ∣
+  canonical-subset-sup S IH a f f∈canS
+   = ∣ (W-point-closed-under-sup a f
+         (λ b → canonical-subset⊆W-point S (f b) (f∈canS b)) ,
+        IH a (map-Tree-to-𝕎 S a f f∈canS) (λ b → II b (f∈canS b))) ∣
    where
-    I : (b : B a) → f b ∈ canonical-subset S → f b ∈ W-point
-    I b = ∥∥Ω-rec {_} {_} {_} {W-point (f b)} (λ (w , t) → w)
-    II : (b : B a) → f b ∈ canonical-subset S → (f b , I b (fb∈ b)) ∈ S
-    II b = ∥∥Ω-rec {_} {_} {_} {S (f b , I b (fb∈ b))}
+    II : (b : B a)
+       → f b ∈ canonical-subset S
+       → (f b , canonical-subset⊆W-point S (f b) (f∈canS b)) ∈ S
+    II b = ∥∥Ω-rec {_} {_} {_}
+            {S (f b , canonical-subset⊆W-point S (f b) (f∈canS b))}
             (λ (w , t) → transport (_∈ S)
               (to-subtype-＝ (λ - → holds-is-prop (W-point -)) refl) t)
 
@@ -193,10 +208,20 @@ We *may* need some lemmas to mediate between subsets of Tree and of 𝕎-lpfp.
    → ((a : A) (f : B a → 𝕎-lpfp) → ((b : B a) → f b ∈ S) → sup-lpfp a f ∈ S)
    → W-constr (canonical-subset S) ⊆ canonical-subset S
   canonical-subset-pre-fixed S IH t
-   = ∥∥Ω-rec {_} {_} {_} {canonical-subset S t}
-      (λ (a , f , f∈canS , t＝supaf) → subset⊆canonical-subset S {!!}
-       (transport (_∈ S) (to-subtype-＝ (λ - → holds-is-prop (W-point -))
-                  (t＝supaf ⁻¹)) (IH a {!!} {!!}))) {- Try again -}
+   = ∥∥Ω-rec {_} {_} {_} {canonical-subset S t} I
+   where
+    I : Σ a ꞉ A , Σ f ꞉ (B a → Tree) ,
+         ((b : B a) → f b ∈ canonical-subset S) × (t ＝ sup a f)
+      → t ∈ canonical-subset S
+    I (a , f , f∈canS , t＝supaf)
+     = subset⊆canonical-subset S (t , transport (_∈ W-point) (t＝supaf ⁻¹)
+         (W-point-closed-under-sup a f
+          (λ b → canonical-subset⊆W-point S (f b) (f∈canS b))))
+        (transport (_∈ S) (to-subtype-＝ (λ - → holds-is-prop (W-point -))
+                   (t＝supaf ⁻¹))
+         (IH a (map-Tree-to-𝕎 S a f f∈canS)
+          (λ b → canonical-subset⊆subset S
+           (f b , canonical-subset⊆W-point S (f b) (f∈canS b)) (f∈canS b))))
 
   W-point⊆canonical-subset
    : (S : 𝓟 {(𝓤 ⊔ 𝓣)⁺} 𝕎-lpfp)
@@ -217,3 +242,5 @@ We now state and prove the propositional induction principle.
    → (t : 𝕎-lpfp) → t ∈ P
   𝕎-prop-induction-lpfp P IH 𝕥@(t , w)
    = canonical-subset⊆subset P 𝕥 (W-point⊆canonical-subset P IH t w)
+
+{- TODO: Prove some things with induction like canonical forms, etc. -}
