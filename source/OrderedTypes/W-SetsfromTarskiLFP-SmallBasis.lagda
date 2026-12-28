@@ -1,6 +1,6 @@
 Ian Ray. December 25 2026.
 
-...
+We construct W-sets from a pre-fixed point principle. 
 
 \begin{code}
 
@@ -50,9 +50,10 @@ module _ {𝓣 : Universe} {X : 𝓤 ̇}
  has-least-pre-fixed-point =
   Σ S ꞉ 𝓟 {𝓣} X , (f S ⊆ S) × ((T : 𝓟 {𝓣} X) → f T ⊆ T → S ⊆ T)
 
-TarskiLPFP-MonOp : (𝓣 : Universe) (X : 𝓤 ̇) → 𝓤 ⊔ (𝓣 ⁺) ̇
-TarskiLPFP-MonOp 𝓣 X
- = (f : 𝓟 {𝓣} X → 𝓟 {𝓣} X) (f-mono : (S T : 𝓟 {𝓣} X) → S ⊆ T → f S ⊆ f T)
+TarskiLPFP-MonOp : (𝓣 𝓤 : Universe) → (𝓤 ⊔ 𝓣)⁺ ̇
+TarskiLPFP-MonOp 𝓣 𝓤
+ = (X : 𝓤 ̇) (f : 𝓟 {𝓣} X → 𝓟 {𝓣} X)
+   (f-mono : (S T : 𝓟 {𝓣} X) → S ⊆ T → f S ⊆ f T)
  → has-least-pre-fixed-point f f-mono
 
 \end{code}
@@ -99,10 +100,10 @@ module _ (A : 𝓤 ̇) (B : A → 𝓣 ̇)
   = ∥∥Ω-rec {_} {_} {_} {W-constr T t}
      (λ (a , f , f∈S , -) → ∣ (a , f , (λ b → S⊆T (f b) (f∈S b)) , -) ∣)
 
- module _ (lpfp : TarskiLPFP-MonOp ((𝓤 ⊔ 𝓣)⁺) Tree) where
+ module W-set-LPFP (lpfp : TarskiLPFP-MonOp ((𝓤 ⊔ 𝓣)⁺) ((𝓤 ⊔ 𝓣)⁺)) where
 
   W-has-lpfp : has-least-pre-fixed-point W-constr W-constr-monotone
-  W-has-lpfp = lpfp W-constr W-constr-monotone
+  W-has-lpfp = lpfp Tree W-constr W-constr-monotone
 
   W-point : 𝓟 {(𝓤 ⊔ 𝓣)⁺} Tree
   W-point = pr₁ W-has-lpfp
