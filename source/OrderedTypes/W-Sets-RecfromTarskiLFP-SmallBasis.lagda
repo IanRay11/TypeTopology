@@ -26,6 +26,7 @@ open import UF.Logic
 open import UF.Powerset-MultiUniverse
 open import UF.Sets
 open import UF.Sets-Properties
+open import UF.Subsingletons-FunExt
 open import UF.Subsingletons-Properties
 open import UF.SubtypeClassifier
 open import OrderedTypes.W-SetsfromTarskiLFP-SmallBasis pt fe pe
@@ -86,5 +87,56 @@ module _ (A : 𝓤 ̇) (B : A → 𝓣 ̇)
             → (sup a f , sup-x a f f') ∈ graph-point
   sup∈graph a f f' ff'∈graph = graph-pre-fixed (sup a f , sup-x a f f')
                                 ∣ a , f , f' , ff'∈graph , refl , refl ∣
- 
+
+  graph-canonical-forms : graph-point ⊆ graph-constr graph-point
+  graph-canonical-forms
+   = graph-least (graph-constr graph-point)
+      (graph-constr-monotone (graph-constr graph-point) graph-point
+       graph-pre-fixed)
+
 \end{code}
+
+Using canonical forms we can prove some uniqueness lemmas which prove useful.
+
+\begin{code}
+
+  graph-uniqueness : (w : 𝕎-lpfp) (x y : X)
+                   → (w , x) ∈ graph-point
+                   → (w , y) ∈ graph-point
+                   → x ＝ y
+  graph-uniqueness w x y wx∈ wy∈ = {!!}
+
+\end{code}
+
+We need to show that this relation is functional.
+
+\begin{code}
+
+  graph-functional : 𝓟 {(𝓤 ⊔ 𝓣) ⁺} 𝕎-lpfp
+  graph-functional w
+   = ((∃! x ꞉ X , (w , x) ∈ graph-point) , being-singleton-is-prop fe)
+
+  graph-is-functional : (w : 𝕎-lpfp)
+                      → w ∈ graph-functional
+  graph-is-functional
+   = 𝕎-prop-induction-lpfp graph-functional I
+   where
+    I : (a : A) (f : B a → 𝕎-lpfp)
+      → ((b : B a) → f b ∈ graph-functional)
+      → sup a f ∈ graph-functional
+    I a f f∈ = ({!!} , {!!})
+
+  recursive-function : 𝕎-lpfp → X
+  recursive-function w = (pr₁ ∘ pr₁) (graph-is-functional w)
+
+  recursive-function∈graph : (w : 𝕎-lpfp)
+                           → (w , recursive-function w) ∈ graph-point
+  recursive-function∈graph w = pr₂ (pr₁ (graph-is-functional w))
+
+  recursive-computation
+   : (a : A) (f : B a → 𝕎-lpfp)
+   → recursive-function (sup a f) ＝ sup-x a f (recursive-function ∘ f)
+  recursive-computation a f
+   = graph-uniqueness (sup a f) (recursive-function (sup a f))
+      (sup-x a f (recursive-function ∘ f)) (recursive-function∈graph (sup a f))
+      (sup∈graph a f (recursive-function ∘ f) (recursive-function∈graph ∘ f))
