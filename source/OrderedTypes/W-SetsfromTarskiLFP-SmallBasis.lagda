@@ -89,6 +89,23 @@ module _ (A : 𝓤 ̇) (B : A → 𝓣 ̇)
    S (p , _) = Ǝ b ꞉ B a , Σ 𝓺@(q , _) ꞉ Branch (root (f b)) ,
                  (𝓺 ∈ branch-set (f b)) × ((x : ℕ) → p (succ x) ＝ q x)
 
+\end{code}
+
+We need injectivity for sup-Tree
+
+begin{code}
+
+ sup-Tree-injectivity : (a a' : A) (f : B a → Tree) (f' : B a' → Tree)
+                      → sup-Tree a f ＝ sup-Tree a' f'
+                      → (a , f) ＝ (a' , f')
+ sup-Tree-injectivity a a' f f' supaf＝supa'f' = {!!}
+
+end{code}
+
+Now we define a monotone map on trees inspired by the sup constructor.
+
+\begin{code}
+
  W-constr : 𝓟 {(𝓤 ⊔ 𝓣)⁺} Tree → 𝓟 {(𝓤 ⊔ 𝓣)⁺} Tree
  W-constr S t
   = Ǝ a ꞉ A , Σ f ꞉ (B a → Tree) , ((b : B a) → f b ∈ S) × (sup-Tree a f ＝ t)

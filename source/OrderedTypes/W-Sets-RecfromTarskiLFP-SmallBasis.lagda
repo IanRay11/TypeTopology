@@ -104,11 +104,28 @@ Using canonical forms we can prove some uniqueness lemmas which prove useful.
                    → (w , x) ∈ graph-point
                    → (w , y) ∈ graph-point
                    → x ＝ y
-  graph-uniqueness w x y wx∈ wy∈ = {!!}
+  graph-uniqueness
+   = 𝕎-prop-induction-lpfp
+      (λ - →
+       ((x y : X) → (- , x) ∈ graph-point → (- , y) ∈ graph-point → x ＝ y) ,
+        Π₄-is-prop fe (λ _ _ _ _ → X-set))
+      I
+   where
+    I : (a : A) (f : B a → 𝕎-lpfp)
+      → ((b : B a) (x y : X)
+         → (f b , x) ∈ graph-point
+         → (f b , y) ∈ graph-point
+         → x ＝ y)
+      → (x y : X)
+      → (sup a f , x) ∈ graph-point
+      → (sup a f , y) ∈ graph-point
+      → x ＝ y
+    I a f IH x y supx∈ supy∈ = {!!}
 
 \end{code}
 
-We need to show that this relation is functional.
+We need to show that this relation is functional and extract the recursive
+function and associated computation rule.
 
 \begin{code}
 
@@ -124,7 +141,17 @@ We need to show that this relation is functional.
     I : (a : A) (f : B a → 𝕎-lpfp)
       → ((b : B a) → f b ∈ graph-functional)
       → sup a f ∈ graph-functional
-    I a f f∈ = ({!!} , {!!})
+    I a f f∈ = ((sup-x a f f' , sup∈graph a f f' ff'∈) , C)
+     where
+      f' : B a → X
+      f' b = (pr₁ ∘ pr₁) (f∈ b)
+      ff'∈ : (b : B a) → (f b , f' b) ∈ graph-point
+      ff'∈ b = (pr₂ ∘ pr₁) (f∈ b)
+      C : is-central _ (sup-x a f f' , sup∈graph a f f' ff'∈)
+      C (x , supx∈)
+       = to-subtype-＝ (λ - → holds-is-prop (graph-point (sup a f , -)))
+          (graph-uniqueness (sup a f) (sup-x a f f') x
+           (sup∈graph a f f' ff'∈) supx∈)
 
   recursive-function : 𝕎-lpfp → X
   recursive-function w = (pr₁ ∘ pr₁) (graph-is-functional w)
