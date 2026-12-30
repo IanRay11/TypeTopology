@@ -106,10 +106,8 @@ Using canonical forms we can prove some uniqueness lemmas which prove useful.
                    → x ＝ y
   graph-uniqueness
    = 𝕎-prop-induction-lpfp
-      (λ - →
-       ((x y : X) → (- , x) ∈ graph-point → (- , y) ∈ graph-point → x ＝ y) ,
-        Π₄-is-prop fe (λ _ _ _ _ → X-set))
-      I
+     (λ - → ((x y : X) → (- , x) ∈ graph-point → (- , y) ∈ graph-point → x ＝ y)
+      , Π₄-is-prop fe (λ _ _ _ _ → X-set)) I
    where
     I : (a : A) (f : B a → 𝕎-lpfp)
       → ((b : B a) (x y : X)

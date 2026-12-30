@@ -22,10 +22,13 @@ private
 
 open import MLTT.Spartan
 open import UF.Base
+open import UF.Equiv
+open import UF.EquivalenceExamples
 open import UF.Logic
 open import UF.Powerset-MultiUniverse
 open import UF.Sets
 open import UF.Sets-Properties
+open import UF.Subsingletons-FunExt
 open import UF.Subsingletons-Properties
 open import UF.SubtypeClassifier
 
@@ -70,8 +73,11 @@ module _ (A : 𝓤 ̇) (B : A → 𝓣 ̇)
  Branch : A → 𝓤 ̇
  Branch a = Σ p ꞉ (ℕ → A) , p 0 ＝ a
 
+ Bundle : A → (𝓤 ⊔ 𝓣)⁺ ̇
+ Bundle a = 𝓟 {𝓤 ⊔ 𝓣} (Branch a)
+
  Tree : (𝓤 ⊔ 𝓣)⁺ ̇
- Tree = Σ a ꞉ A , 𝓟 {𝓤 ⊔ 𝓣} (Branch a)
+ Tree = Σ a ꞉ A , Bundle a
 
  Tree-is-set : is-set Tree
  Tree-is-set = Σ-is-set A-set (λ _ → powersets-are-sets'' fe fe pe)
@@ -79,19 +85,61 @@ module _ (A : 𝓤 ̇) (B : A → 𝓣 ̇)
  root : Tree → A
  root = pr₁
 
- branch-set : (t : Tree) → 𝓟 {𝓤 ⊔ 𝓣} (Branch (root t))
- branch-set = pr₂
+ bundle : (t : Tree) → Bundle (root t)
+ bundle = pr₂
+
+ bundle-ext : (a : A) (f : B a → Tree)
+            → Bundle a
+ bundle-ext a f (p , _)
+  = Ǝ b ꞉ B a , Σ 𝓺@(q , _) ꞉ Branch (root (f b)) ,
+     (𝓺 ∈ bundle (f b)) × ((x : ℕ) → p (succ x) ＝ q x)
 
  sup-Tree : (a : A) (f : B a → Tree) → Tree
- sup-Tree a f = (a , S)
-  where
-   S : 𝓟 (Branch a)
-   S (p , _) = Ǝ b ꞉ B a , Σ 𝓺@(q , _) ꞉ Branch (root (f b)) ,
-                 (𝓺 ∈ branch-set (f b)) × ((x : ℕ) → p (succ x) ＝ q x)
+ sup-Tree a f = (a , bundle-ext a f)
 
 \end{code}
 
-We *may* need injectivity for sup-Tree...
+We consider the identity type on Tree.
+
+\begin{code}
+
+ tr-Bundle : {a a' : A}
+           → a ＝ a'
+           → Bundle a
+           → Bundle a'
+ tr-Bundle p S = transport (Bundle) p S
+
+ ＝-Tree-char
+  : (t@(a , S) t'@(a' , S') : Tree)
+  → (t ＝ t')
+  ≃ (Σ p ꞉ (a ＝ a') , (tr-Bundle p S ⊆ S') × (S' ⊆ tr-Bundle p S))
+ ＝-Tree-char t@(a , S) t'@(a' , S') = I
+  where
+   I = (t ＝ t')                                ≃⟨ Σ-＝-≃ ⟩
+       (Σ p ꞉ (a ＝ a') , tr-Bundle p S ＝ S')  ≃⟨ Σ-cong II ⟩
+       _  ■
+    where
+     II : (p : a ＝ a')
+        → (tr-Bundle p S ＝ S') ≃ ((tr-Bundle p S ⊆ S') × (S' ⊆ tr-Bundle p S))
+     II p = logically-equivalent-props-are-equivalent
+             (powersets-are-sets'' fe fe pe)
+             (×-is-prop (Π₂-is-prop fe (λ - _ → holds-is-prop (S' -)))
+              (Π₂-is-prop fe (λ - _ → holds-is-prop (tr-Bundle p S -))))
+             (λ - → (transport (tr-Bundle p S ⊆_) - (⊆-refl (tr-Bundle p S)) ,
+                    transport (_⊆ tr-Bundle p S) - (⊆-refl (tr-Bundle p S))))
+             (λ (c₁ , c₂) → subset-extensionality'' pe fe fe c₁ c₂)
+
+ ＝-Tree-char-foreward
+  : (t@(a , S) t'@(a' , S') : Tree)
+  → t ＝ t'
+  → Σ p ꞉ (a ＝ a') , (tr-Bundle p S ⊆ S') × (S' ⊆ tr-Bundle p S)
+ ＝-Tree-char-foreward t t' = ⌜ (＝-Tree-char t t') ⌝
+
+\end{code}
+
+Can we recover info about f and f'???
+
+We *may* need some kind of injectivity for sup-Tree...
 
 begin{code}
 
