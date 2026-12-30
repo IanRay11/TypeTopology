@@ -91,7 +91,7 @@ module _ (A : 𝓤 ̇) (B : A → 𝓣 ̇)
 
 \end{code}
 
-We need injectivity for sup-Tree
+We *may* need injectivity for sup-Tree...
 
 begin{code}
 
