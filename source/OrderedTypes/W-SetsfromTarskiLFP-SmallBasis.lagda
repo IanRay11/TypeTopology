@@ -109,6 +109,17 @@ We consider the identity type on Tree.
            → Bundle a'
  tr-Bundle p S = transport (Bundle) p S
 
+ tr-Forest : {a a' : A}
+           → a ＝ a'
+           → (B a → Tree)
+           → B a' → Tree
+ tr-Forest p f = transport (λ - → B - → Tree) p f
+
+ tr-Bundle-ext : (a a' : A) (f : B a → Tree)
+               → (p : a ＝ a')
+               → tr-Bundle p (bundle-ext a f) ＝ bundle-ext a' (tr-Forest p f)
+ tr-Bundle-ext a a' f refl = refl
+
  ＝-Tree-char
   : (t@(a , S) t'@(a' , S') : Tree)
   → (t ＝ t')
@@ -137,18 +148,16 @@ We consider the identity type on Tree.
 
 \end{code}
 
-Can we recover info about f and f'???
-
 We *may* need some kind of injectivity for sup-Tree...
 
-begin{code}
+\begin{code}
 
  sup-Tree-injectivity : (a a' : A) (f : B a → Tree) (f' : B a' → Tree)
                       → sup-Tree a f ＝ sup-Tree a' f'
-                      → (a , f) ＝ (a' , f')
+                      → Σ p ꞉ (a ＝ a') , tr-Forest p f ∼ f'
  sup-Tree-injectivity a a' f f' supaf＝supa'f' = {!!}
 
-end{code}
+\end{code}
 
 Now we define a monotone map on trees inspired by the sup constructor.
 
